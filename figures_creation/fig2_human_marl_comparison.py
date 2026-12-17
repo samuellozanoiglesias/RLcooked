@@ -25,6 +25,13 @@ Inputs
             the first 70 teams per condition (test phase), specialization index with the
             Methods formula, i.e. the same teams as Figs. 4, S-pairs and S-pretraining.
             Required: the script stops if the file is missing.
+            For EVERY available team instead of the first 70 (different n per condition), run
+            human_data_processing.py --all_teams and pass --human_teams_csv ./figures/human_all_teams.csv
+            (outputs then get the tag '_allteams').
+            For the first 70 NON-idle teams (idle games replaced by the next ones), run
+            human_data_processing.py --exclude_idle and pass ./figures/human_noidle_teams.csv
+            (tag '_noidlesel'). This is selection-time filtering; --filter_idle below removes
+            idle teams from whatever file is given, without replacement. Both can be combined.
   MARL    : simulated games of the simulation tree (see marl_simulations.py, same folder)
               <base>/data/samuel_lozano/cooked/<game_version>/simulations/<init_type>/map_<map>/
                   synergy_<s>/specialized_<l>/abilities_<walk1>_<cut2>/Training_*/checkpoint_750/simulation_*/
@@ -32,6 +39,21 @@ Inputs
             cut2 = cutting speed of ai_rl_2, the other speeds 1.0); every Training_* and
             simulation_* folder is used. Or a cached CSV written by a previous run (--rl_csv)
   Theory  : figure3_specialization_index_long.csv   (long format)
+
+Sample sizes
+  The number of units per condition is printed and written at the top of the stats file:
+  humans = teams ("70 teams (first 70 of N available)"), MARL = trainings and simulated games.
+
+Idle filter (--filter_idle none|human|marl|both, default none)
+  Drops every game in which at least one of the two players / agents is idle:
+    --idle_definition any_action (default): fewer than --idle_min_actions (default 1) logged
+                      actions (humans: test phase; MARL: actions file, no-op / wait rows excluded);
+    --idle_definition productive: fewer than --idle_min_actions cuts + deliveries.
+  The sample sizes before / after the filter are reported, and the output files get a tag
+  (e.g. fig2_human_marl_comparison_noidle-both.pdf / _stats.txt), so the unfiltered results
+  are not overwritten. any_action needs the action counts written by the current
+  human_data_processing.py (n_actions_1/2) and marl_simulations.py (actions_ai_rl_1/2); with an
+  older file the script falls back to 'productive' and says so.
 
 Every panel keeps the raincloud style of the original scripts (half-violin +
 box + diamond mean + connecting line). Panel positions, sizes, fonts and
@@ -49,6 +71,13 @@ nohup python3 fig2_human_marl_comparison.py --human_teams_csv ./figures/human_te
 
     # re-plot quickly from the MARL records cached by a previous run
     python3 fig2_human_marl_comparison.py --rl_csv ./figures/fig2_rl_records.csv
+
+    # same, without the games where a player / agent is idle
+    python3 fig2_human_marl_comparison.py --rl_csv ./figures/fig2_rl_records.csv --filter_idle both
+
+    # every available human team (after: python3 human_data_processing.py ... --all_teams)
+    python3 fig2_human_marl_comparison.py --rl_csv ./figures/fig2_rl_records.csv \
+        --human_teams_csv ./figures/human_all_teams.csv
 
     # layout test with synthetic data
     python3 fig2_human_marl_comparison.py --demo
@@ -77,6 +106,7 @@ from scipy.stats import gaussian_kde
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import paper_stats as ps                                   # noqa: E402
 import marl_simulations as ms                              # noqa: E402
+import human_data_processing as hdp                        # noqa: E402
 
 # ---------------------------------------------------------------------------
 # Global Style Configuration (PNAS requirements) -- identical in all 3 scripts
@@ -134,10 +164,12 @@ def load_human_teams(csv_path: Path) -> pd.DataFrame:
     return t
 
 
-def write_stats(human_df: pd.DataFrame | None, rl_df: pd.DataFrame | None, path: Path):
+def write_stats(human_df: pd.DataFrame | None, rl_df: pd.DataFrame | None, path: Path,
+                sample_lines: list[str] | None = None):
     """Main-text statistics of Fig. 2 c-f with the conventions of paper_stats.py."""
     lines = ["=" * 100, "FIG. 2 STATISTICS -- conventions of paper_stats.py (higher group first, Welch's t(df) = |t|;",
              "two-way between-subjects ANOVA ability x map, effect coding, Type III SS, partial eta^2)", "=" * 100]
+    lines += sample_lines or []
     lab = {"low": "Open", "high": "PB"}
     blocks = []
     if human_df is not None:
@@ -168,6 +200,109 @@ def write_stats(human_df: pd.DataFrame | None, rl_df: pd.DataFrame | None, path:
     print(f"\nStatistics saved -> {path}")
 
 
+# ---------------------------------------------------------------------------
+# idle filter and sample sizes
+# ---------------------------------------------------------------------------
+_IDLE_COLS = {   # source -> (action columns, delivery columns, cut columns)
+    "human": (["n_actions_1", "n_actions_2"], ["D1", "D2"], ["C1", "C2"]),
+    "marl": (["actions_ai_rl_1", "actions_ai_rl_2"], ["deliver_ai_rl_1", "deliver_ai_rl_2"],
+             ["cut_ai_rl_1", "cut_ai_rl_2"]),
+}
+_LAB = {"low": "Open", "high": "PB"}
+
+
+def apply_idle_filter(df: pd.DataFrame, source: str, definition: str, min_actions: int):
+    """Drop the games with an idle player / agent (see hdp.idle_mask).
+    -> (kept df, idle mask on the input df, definition actually used)."""
+    act, dels, cuts = _IDLE_COLS[source]
+    used = definition
+    if definition == "any_action" and not set(act) <= set(df.columns):
+        used = "productive"
+        hint = ("re-run human_data_processing.py" if source == "human"
+                else "re-crawl the simulation tree (run without --rl_csv)")
+        print(f"[WARN] {source}: no per-player action counts ({', '.join(act)}) in the input -- "
+              f"falling back to --idle_definition productive. To use any_action, {hint}.")
+    idle = hdp.idle_mask(df, act, dels, cuts, used, min_actions)
+    return df[~idle].copy(), idle, used
+
+
+def _per_cond(df: pd.DataFrame, fn) -> dict:
+    return {(sw, at): fn(df[(df["switch_cost_condition"] == sw) & (df["ability_type"] == at)])
+            for sw in _SWITCH_ORDER for at in _ABILITY_ORDER}
+
+
+def human_sample_lines(raw: pd.DataFrame, kept: pd.DataFrame, src: str, filt: str | None) -> list[str]:
+    """Teams per condition: selected / available, and what the idle filter removed."""
+    sels = list(dict.fromkeys(raw["selection"].dropna().astype(str))) if "selection" in raw.columns else []
+    sel = sels[0] if len(sels) == 1 else None
+    mixed = len(sels) > 1
+    head = {None: "selection not recorded (file of an older human_data_processing.py)",
+            "all": "ALL available teams per condition (human_data_processing.py --all_teams)",
+            "all non-idle": "ALL available NON-idle teams per condition "
+                            "(human_data_processing.py --all_teams --exclude_idle)",
+            "selected_games": "game_ids of a --selected_games file"}.get(
+        sel, f"{sel} teams per condition, in the order of the CSV files"
+             + (" (idle games skipped and replaced by the next ones: human_data_processing.py --exclude_idle)"
+                if sel and sel.endswith("non-idle") else ""))
+    if mixed:
+        head = ("per condition below: game_ids of --selected_games where given, the rest by the normal "
+                "selection (human_data_processing.py --selected_games ... --selected_games_only false)")
+    out = [f"\nHumans (unit = team) -- {src}", f"  selection: {head}"]
+    if "delivery_def" in raw.columns and raw["delivery_def"].notna().any():
+        dd = str(raw["delivery_def"].dropna().iloc[0])
+        ph = str(raw["phase_counted"].dropna().iloc[0]) if "phase_counted" in raw.columns else "test"
+        out.append(f"  game score: deliveries = {hdp.DELIVERY_DEFS.get(dd, dd)} [{dd}]; phase: {ph}")
+    if filt:
+        out.append(f"  idle filter: {filt}")
+    n_raw = _per_cond(raw, len)
+    n_kept = _per_cond(kept, len)
+    avail = _per_cond(raw, lambda g: int(g["n_available"].iloc[0]) if "n_available" in g and len(g) else None)
+    avail_ok = _per_cond(raw, lambda g: int(g["n_available_nonidle"].iloc[0])
+                         if "n_available_nonidle" in g and len(g) and pd.notna(g["n_available_nonidle"].iloc[0])
+                         else None)
+    sel_of = _per_cond(raw, lambda g: str(g["selection"].dropna().iloc[0])
+                       if "selection" in g and g["selection"].notna().any() else None)
+    for key in n_raw:
+        sw, at = key
+        a, ao = avail[key], avail_ok[key]
+        if mixed:
+            sel = sel_of[key]
+        of = f"{ao} non-idle / {a} available" if ao is not None and a is not None else f"{a} available"
+        if sel and sel.startswith("first ") and a is not None:
+            how = f"(first {sel.split()[1]}{' non-idle' if ao is not None else ''} of {of})"
+        elif a is not None:
+            how = f"(of {of})"
+        else:
+            how = ""
+        if mixed:
+            how += " [from --selected_games]" if sel == "selected_games" else f" [{sel}]"
+        txt = f"  {_LAB[sw]:<4} {at}: {n_raw[key]:>4} teams {how}"
+        if filt:
+            txt += f"  -> {n_raw[key] - n_kept[key]} with an idle player removed -> {n_kept[key]} teams"
+        out.append(txt)
+    out.append(f"  total: {len(raw)} teams" + (f" -> {len(kept)} after the idle filter" if filt else ""))
+    return out
+
+
+def marl_sample_lines(raw: pd.DataFrame, kept: pd.DataFrame, filt: str | None) -> list[str]:
+    """Trainings (independent agent pairs) and simulated games per condition."""
+    out = ["\nMARL simulations (unit = training = one trained agent pair; each with several simulated games)"]
+    if filt:
+        out.append(f"  idle filter: {filt}")
+
+    def cnt(g):
+        return g["training_id"].nunique(), len(g)
+    n_raw, n_kept = _per_cond(raw, cnt), _per_cond(kept, cnt)
+    for key, (nt, ng) in n_raw.items():
+        sw, at = key
+        txt = f"  {_LAB[sw]:<4} {at}: {nt:>4} trainings, {ng:>6} simulated games"
+        if filt:
+            kt, kg = n_kept[key]
+            txt += f"  -> {ng - kg} games with an idle agent removed -> {kt} trainings, {kg} games"
+        out.append(txt)
+    return out
+
+
 def groups_from_long(df: pd.DataFrame, value_col: str = "value") -> dict:
     """{(switch, ability): np.ndarray} from a long dataframe."""
     out = {}
@@ -186,6 +321,9 @@ def groups_from_long(df: pd.DataFrame, value_col: str = "value") -> dict:
 # the other two speeds are 1.0.
 #   HA = abilities_1.0_1.0 ; MA = abilities_0.4_0.2 (ai_rl_1 slow walker, ai_rl_2 slow cutter)
 ABILITY_PAIRS = {"HA": (1.0, 1.0), "MA": (0.4, 0.2)}
+_RL_KEEP = ["training_id", "checkpoint", "simulation", "total_deliveries", "specialization_index",
+            "deliver_ai_rl_1", "deliver_ai_rl_2", "cut_ai_rl_1", "cut_ai_rl_2",
+            "actions_ai_rl_1", "actions_ai_rl_2"]
 CLUSTER_DIRS = ms.CLUSTER_DIRS
 
 
@@ -201,8 +339,7 @@ def collect_group_metrics(map_root: Path, checkpoint, agent_type: str, verbose: 
     if df.empty:
         print(f"  [WARN] no simulations with usable data under {adir}/Training_*/checkpoint_{checkpoint}")
         return []
-    return df[["training_id", "checkpoint", "simulation", "total_deliveries",
-               "specialization_index"]].to_dict("records")
+    return df[[c for c in _RL_KEEP if c in df.columns]].to_dict("records")
 
 
 def collect_rl_records(args) -> pd.DataFrame:
@@ -221,9 +358,7 @@ def collect_rl_records(args) -> pd.DataFrame:
                 rows.append({"switch_cost_condition": switch, "ability_type": at, "map": map_nr, **r})
             print(f"  -> {len(recs)} simulations collected from "
                   f"{len({r['training_id'] for r in recs})} trainings")
-    return pd.DataFrame(rows, columns=["switch_cost_condition", "ability_type", "map", "training_id",
-                                       "checkpoint", "simulation", "total_deliveries",
-                                       "specialization_index"])
+    return pd.DataFrame(rows, columns=["switch_cost_condition", "ability_type", "map"] + _RL_KEEP)
 
 
 # ===========================================================================
@@ -639,20 +774,52 @@ def main():
     parser.add_argument("--output_dir", default="./figures")
     parser.add_argument("--output_name", default="fig2_human_marl_comparison.pdf")
     parser.add_argument("--demo", action="store_true", help="Synthetic data (layout test)")
+    # idle filter
+    parser.add_argument("--filter_idle", default="none", choices=["none", "human", "marl", "both"],
+                        help="Drop the games in which a player / agent is idle (default: none)")
+    parser.add_argument("--idle_definition", default="any_action", choices=list(hdp.IDLE_DEFINITIONS),
+                        help="any_action: fewer than --idle_min_actions logged actions; "
+                             "productive: fewer than --idle_min_actions cuts + deliveries")
+    parser.add_argument("--idle_min_actions", type=int, default=1,
+                        help="Threshold of the idle definition (default 1 = did nothing at all)")
     args = parser.parse_args()
 
     output_dir = Path(args.output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
+    filt_h = args.filter_idle in ("human", "both")
+    filt_m = args.filter_idle in ("marl", "both")
+    tag = ""
 
     if args.demo:
         human, rl, theory = demo_data()
+        out_name = args.output_name
     else:
         # humans
         if not Path(args.human_teams_csv).exists():
             raise FileNotFoundError(
                 f"Per-team human file not found: {args.human_teams_csv}. Run human_data_processing.py "
                 f"first (it writes human_teams.csv) or pass --human_teams_csv.")
-        human_df = load_human_teams(Path(args.human_teams_csv))
+        human_raw = load_human_teams(Path(args.human_teams_csv))
+        sels_h = set(human_raw["selection"].dropna().astype(str)) if "selection" in human_raw.columns else set()
+        sel_h = next(iter(sels_h)) if len(sels_h) == 1 else ""
+        if "selected_games" in sels_h:
+            tag += "_presel"
+        if sel_h.startswith("all"):
+            tag += "_allteams"
+        if sel_h.endswith("non-idle"):
+            tag += "_noidlesel"
+        if "delivery_def" in human_raw.columns and human_raw["delivery_def"].notna().any():
+            dd = str(human_raw["delivery_def"].dropna().iloc[0])
+            tag += "" if dd == "deliver_action" else f"_del-{dd}"
+        if "phase_counted" in human_raw.columns and (human_raw["phase_counted"] == "all").any():
+            tag += "_allphases"
+        filt_txt_h = None
+        human_df = human_raw
+        if filt_h:
+            human_df, _, used = apply_idle_filter(human_raw, "human", args.idle_definition, args.idle_min_actions)
+            filt_txt_h = f"a team is removed if a player has < {args.idle_min_actions} " + \
+                ("logged test-phase actions" if used == "any_action" else "cuts + deliveries")
+        sample = ["\nSAMPLE SIZES"] + human_sample_lines(human_raw, human_df, args.human_teams_csv, filt_txt_h)
         print(f"Humans: {len(human_df)} teams from {args.human_teams_csv}")
         human = {'score': groups_from_long(human_df, "total_deliveries"),
                  'spec': groups_from_long(human_df, "specialization_index")}
@@ -665,9 +832,23 @@ def main():
             cache = output_dir / "fig2_rl_records.csv"
             rl_df.to_csv(cache, index=False)
             print(f"\nMARL records cached -> {cache}  (re-use with --rl_csv)")
+        rl_raw = rl_df
+        filt_txt_m = None
+        if filt_m:
+            rl_df, _, used = apply_idle_filter(rl_raw, "marl", args.idle_definition, args.idle_min_actions)
+            filt_txt_m = f"a simulated game is removed if an agent has < {args.idle_min_actions} " + \
+                ("actions (no-op / wait excluded)" if used == "any_action" else "cuts + deliveries")
+        sample += marl_sample_lines(rl_raw, rl_df, filt_txt_m)
+        if args.filter_idle != "none":
+            tag += f"_noidle-{args.filter_idle}"
+            if args.idle_definition != "any_action":
+                tag += f"-{args.idle_definition}"
+            if args.idle_min_actions != 1:
+                tag += f"-min{args.idle_min_actions}"
+        out_name = Path(args.output_name).stem + tag + Path(args.output_name).suffix
         rl = {'score': groups_from_long(rl_df, "total_deliveries"),
               'spec': groups_from_long(rl_df, "specialization_index")}
-        write_stats(human_df, rl_df, output_dir / (Path(args.output_name).stem + "_stats.txt"))
+        write_stats(human_df, rl_df, output_dir / (Path(out_name).stem + "_stats.txt"), sample)
 
         # theory
         th = load_analytic_csv(Path(args.analytic_csv))
@@ -679,7 +860,7 @@ def main():
                     ("Theory reward rate", theory['reward']), ("Theory specialization", theory['spec'])):
         print_summary(name, d)
 
-    make_figure(human, rl, theory, Path(args.maps_dir), output_dir / args.output_name)
+    make_figure(human, rl, theory, Path(args.maps_dir), output_dir / out_name)
     return 0
 
 

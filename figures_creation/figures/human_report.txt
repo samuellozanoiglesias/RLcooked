@@ -6,6 +6,7 @@ Files read (rows, games, games already loaded from an earlier file):
   oct2026_new_condition_encouraged.zip:combined_actions.csv                   rows=   3581  games=   35  duplicates=   0
   oct2026_new_condition_encouraged_2.zip:combined_actions.csv                 rows=    786  games=    8  duplicates=   0
   -> 1455 unique games in total
+[WARN] game_start_time: 546 game(s) empty, 0 filled but unparseable (all games read); they are placed after all timed games (in CSV order)
 
 All game versions found (games per condition x map); [USED] = analysed version:
   [USED]   77  baseline_division_of_labor_large     [p(1, 2)_cs(1.0)_ws(0.1)]_[p(5, 2)_cs(0.1)_ws(1.0)]_ability_hints_large_map_with_collision
@@ -34,61 +35,100 @@ All game versions found (games per condition x map); [USED] = analysed version:
             2  forced_division_of_labor             [p(2, 2)_cs(1.0)_ws(0.5)]_[p(5, 2)_cs(0.5)_ws(1.0)]_ability_hints
            24  encouraged_division_of_labor         [p(2, 2)_cs(1.0)_ws(1.0)]_[p(5, 2)_cs(1.0)_ws(1.0)]_ability_hints
 
-Test phase only: deliveries and cuts are counted in phase == 'test'; selected games without any test-phase row: 0
+Deliveries: --delivery_def deliver_action = rows with action == 'deliver' (one row per delivery event)
+Phase counted: test
+Deliveries and cuts are counted in phase == test; selected games without any counted row: 0
 
-Selection: game_ids of --selected_games (same teams and order as the earlier run):
+Selection: first 70 teams per ability pair x map, sorted by game_start_time:
+  (game_start_time line: 'used with time' = selected games whose game_start_time is filled and readable; 'candidates' = games considered for the condition before ranking (analysed version); 'empty left out' = candidates with an empty game_start_time that are NOT selected because they are ranked after the timed games)
   (100%, 100%) Open  available=  81  used= 70  dates 2025-11-25 .. 2025-11-30
+        game_start_time: used with time= 70/70   candidates=  81  candidates empty=  0  empty left out=  0
         from: combined_actions_with_demographics.zip=70
   (100%, 100%) PB    available=  79  used= 70  dates 2025-11-24 .. 2025-11-26
+        game_start_time: used with time= 70/70   candidates=  79  candidates empty=  0  empty left out=  0
         from: combined_actions_with_demographics.zip=70
   (70%, 40%)   Open  available=  97  used= 70  dates 2026-04-30 .. 2026-05-03
+        game_start_time: used with time= 70/70   candidates=  97  candidates empty=  0  empty left out=  0
         from: combined_actions_with_demographics.zip=70
   (70%, 40%)   PB    available= 102  used= 70  dates 2026-04-30 .. 2026-05-02
+        game_start_time: used with time= 70/70   candidates= 102  candidates empty=  0  empty left out=  0
         from: combined_actions_with_demographics.zip=70
-  (40%, 20%)   Open  available=  85  used= 70  dates 2025-11-25 .. 2025-12-01
+  (40%, 20%)   Open  available=  85  used= 70  dates 2025-11-25 .. 2025-11-30
+        game_start_time: used with time= 70/70   candidates=  85  candidates empty=  0  empty left out=  0
         from: combined_actions_with_demographics.zip=70
   (40%, 20%)   PB    available=  99  used= 70  dates 2025-11-24 .. 2025-11-27
+        game_start_time: used with time= 70/70   candidates=  99  candidates empty=  0  empty left out=  0
         from: combined_actions_with_demographics.zip=70
   (20%, 100%)  Open  available=  75  used= 70  dates 2026-06-15 .. 2026-07-06
+        game_start_time: used with time= 70/70   candidates=  75  candidates empty=  0  empty left out=  0
         from: combined_actions_with_demographics.zip=70
   (20%, 100%)  PB    available=  74  used= 70  dates 2026-06-15 .. 2026-07-06
+        game_start_time: used with time= 70/70   candidates=  74  candidates empty=  0  empty left out=  0
         from: combined_actions_with_demographics.zip=70
   (10%, 10%)   Open  available=  77  used= 70  dates 2026-10-22 .. 2026-10-22
+        game_start_time: used with time= 70/70   candidates=  77  candidates empty=  0  empty left out=  0
         from: combined_actions_with_demographics.zip=70
   (10%, 10%)   PB    available=  73  used= 70  dates 2026-07-09 .. 2026-10-27
+        game_start_time: used with time= 70/70   candidates=  73  candidates empty=  0  empty left out=  0
         from: combined_actions_with_demographics.zip=30, oct2026_new_condition_encouraged.zip=35, oct2026_new_condition_encouraged_2.zip=5
+  TOTAL game_start_time: selected with time=700/700 (without=0); candidates=842, empty=0, empty left out=0
 
 Selected games -> human_selected_games.csv:
   game_id: all 700 selected games unique  OK
 Per-team data -> human_teams.csv (700 teams)
 
-Teams with no deliveries or no cuts (specialization index 0): 37
-    (10%, 10%)   Open 15
-    (10%, 10%)   PB   8
+Teams with no deliveries or no cuts (specialization index 0): 34
+    (10%, 10%)   Open 13
+    (10%, 10%)   PB   9
     (20%, 100%)  Open 4
-    (20%, 100%)  PB   2
-    (40%, 20%)   PB   2
-    (70%, 40%)   Open 1
-    (70%, 40%)   PB   2
-    (100%, 100%) PB   3
+    (40%, 20%)   PB   3
+    (70%, 40%)   PB   3
+    (100%, 100%) PB   2
+
+Game score under every delivery definition (team mean; [n] = teams whose score differs from the chosen one, deliver_action):
+  condition                   deliver_action            deliver_long            score_change             final_score           overall_final
+  (10%, 10%) Open                   2.31 [0]                2.31 [0]                2.31 [0]               2.81 [28]                2.31 [0]
+  (10%, 10%) PB                     4.51 [0]                4.51 [0]                4.51 [0]               4.93 [15]                4.51 [0]
+  (20%, 100%) Open                  4.80 [0]                4.80 [0]                4.80 [0]               5.69 [31]                4.80 [0]
+  (20%, 100%) PB                    7.44 [0]                7.44 [0]                7.44 [0]               8.69 [28]                7.44 [0]
+  (40%, 20%) Open                   5.44 [0]                5.44 [0]                5.44 [0]               6.61 [45]                5.44 [0]
+  (40%, 20%) PB                     6.97 [0]                6.97 [0]                6.97 [0]               8.23 [29]                6.97 [0]
+  (70%, 40%) Open                   6.90 [0]                6.90 [0]                6.90 [0]               8.63 [40]                6.90 [0]
+  (70%, 40%) PB                     7.47 [0]                7.47 [0]                7.47 [0]               8.81 [32]                7.47 [0]
+  (100%, 100%) Open                 8.53 [0]                8.53 [0]                8.53 [0]              10.00 [40]                8.53 [0]
+  (100%, 100%) PB                   5.90 [0]                5.90 [0]                5.90 [0]               6.83 [28]                5.90 [0]
+  -> the definitions DISAGREE for some teams: check them before choosing (see the score_* columns of the teams file)
+
+Selected teams with an idle player (filtered out in fig2 with --filter_idle):
+  condition          teams  no action  no cut & no delivery
+  (10%, 10%) Open       70          2                    18
+  (10%, 10%) PB         70          3                    12
+  (20%, 100%) Open      70          4                    15
+  (20%, 100%) PB        70          0                     0
+  (40%, 20%) Open       70          3                     5
+  (40%, 20%) PB         70          3                     4
+  (70%, 40%) Open       70          5                     8
+  (70%, 40%) PB         70          2                     3
+  (100%, 100%) Open     70          2                     5
+  (100%, 100%) PB       70          2                     5
 
 Collection batches (cells whose games span more than 30 days):
   (10%, 10%) PB: batch 1 n=30, batch 2 n=40
-      Game score: batch 2 > batch 1: ($5.38 \pm 0.39$ vs.\ $3.60 \pm 0.59$; Welch's $t(52.3) = 2.49$, $p = .016$)
-      Specialization index: batch 2 > batch 1: ($92.8 \pm 4.1\%$ vs.\ $66.6 \pm 8.3\%$; Welch's $t(42.7) = 2.82$, $p = .007$)
+      Game score: batch 2 > batch 1: ($5.20 \pm 0.41$ vs.\ $3.60 \pm 0.59$; Welch's $t(54.2) = 2.21$, $p = .031$)
+      Specialization index: batch 2 > batch 1: ($90.2 \pm 4.7\%$ vs.\ $66.6 \pm 8.3\%$; Welch's $t(46.8) = 2.48$, $p = .017$)
 
 Demographic sources:
   combined_actions_with_demographics.zip:combined_actions_with_demographics.csv linked by (game_id, player_id); variables: age, sex, ethnicity, country_of_birth, country_of_residence, nationality
-      seats with data in this file: 1180; newly filled: 1180
+      seats with data in this file: 1181; newly filled: 1181
   oct2026_new_condition_encouraged.zip:combined_actions_with_demographics.csv linked by (game_id, player_id); variables: age, sex, ethnicity, country_of_birth, country_of_residence, nationality
       seats with data in this file: 65; newly filled: 65
   oct2026_new_condition_encouraged.zip:combined_actions_with_history_and_demographics.csv linked by (game_id, player_id); variables: age, sex, ethnicity, country_of_birth, country_of_residence, nationality
       seats with data in this file: 65; newly filled: 0
   oct2026_new_condition_encouraged_2.zip:combined_actions_with_demographics.csv linked by (game_id, player_id); variables: age, sex, ethnicity, country_of_birth, country_of_residence, nationality
-      seats with data in this file: 9; newly filled: 9
+      seats with data in this file: 10; newly filled: 10
   oct2026_new_condition_encouraged_2.zip:combined_actions_with_history_and_demographics.csv linked by (game_id, player_id); variables: age, sex, ethnicity, country_of_birth, country_of_residence, nationality
-      seats with data in this file: 9; newly filled: 0
-  -> seats with at least one demographic value: 1254 of 1400
+      seats with data in this file: 10; newly filled: 0
+  -> seats with at least one demographic value: 1256 of 1400
 
 ====================================================================================================
 DEMOGRAPHICS (one row per participant = player seat of a selected team)
@@ -96,93 +136,92 @@ DEMOGRAPHICS (one row per participant = player seat of a selected team)
 Prolific placeholders CONSENT_REVOKED / DATA_EXPIRED and empty values count as missing; 'Prefer not to say' is kept as a category.
 
   Main experiment: 560 participants (280 teams)
-    Age: n = 497 (missing 63); mean = 37.98, SD = 9.83, median = 37 (IQR 31-46), range 19-57
-    Sex: n = 495 (missing 65); 2 categories; most frequent: Female
-      Female                                     331  ( 66.9%)
-      Male                                       164  ( 33.1%)
-    Ethnicity (simplified): n = 494 (missing 66); 5 categories; most frequent: White
-      White                                      367  ( 74.3%)
-      Black                                       51  ( 10.3%)
-      Mixed                                       31  (  6.3%)
-      Asian                                       28  (  5.7%)
-      Other                                       17  (  3.4%)
-    Country of residence: n = 497 (missing 63); 1 categories; most frequent: United States
-      United States                              497  (100.0%)
-    Country of birth: n = 497 (missing 63); 14 categories; most frequent: United States
-      United States                              480  ( 96.6%)
-      Nigeria                                      2  (  0.4%)
+    Age: n = 496 (missing 64); mean = 37.81, SD = 9.88, median = 36 (IQR 30-46), range 19-57
+    Sex: n = 494 (missing 66); 3 categories; most frequent: Female
+      Female                                     327  ( 66.2%)
+      Male                                       166  ( 33.6%)
+      Prefer not to say                            1  (  0.2%)
+    Ethnicity (simplified): n = 492 (missing 68); 5 categories; most frequent: White
+      White                                      369  ( 75.0%)
+      Black                                       48  (  9.8%)
+      Mixed                                       30  (  6.1%)
+      Asian                                       30  (  6.1%)
+      Other                                       15  (  3.0%)
+    Country of residence: n = 496 (missing 64); 1 categories; most frequent: United States
+      United States                              496  (100.0%)
+    Country of birth: n = 496 (missing 64); 11 categories; most frequent: United States
+      United States                              480  ( 96.8%)
+      United Kingdom                               4  (  0.8%)
+      Germany                                      3  (  0.6%)
+      Other (pooled, 8 categories)                 9  (  1.8%)
+    Nationality: n = 485 (missing 75); 12 categories; most frequent: United States
+      United States                              470  ( 96.9%)
       United Kingdom                               3  (  0.6%)
-      Germany                                      2  (  0.4%)
-      Other (pooled, 10 categories)               10  (  2.0%)
-    Nationality: n = 487 (missing 73); 15 categories; most frequent: United States
-      United States                              472  ( 96.9%)
-      United Kingdom                               2  (  0.4%)
-      Jamaica                                      1  (  0.2%)
-      Nigeria                                      1  (  0.2%)
-      Trinidad and Tobago                          1  (  0.2%)
-      Other (pooled, 10 categories)               10  (  2.1%)
+      Jamaica                                      2  (  0.4%)
+      Portugal                                     2  (  0.4%)
+      Other (pooled, 8 categories)                 8  (  1.6%)
 
   Second round: 840 participants (420 teams)
-    Age: n = 757 (missing 83); mean = 34.37, SD = 9.49, median = 34 (IQR 27-40), range 18-57
-    Sex: n = 751 (missing 89); 3 categories; most frequent: Female
-      Female                                     455  ( 60.6%)
-      Male                                       291  ( 38.7%)
+    Age: n = 760 (missing 80); mean = 34.03, SD = 9.42, median = 33 (IQR 27-40), range 18-57
+    Sex: n = 754 (missing 86); 3 categories; most frequent: Female
+      Female                                     451  ( 59.8%)
+      Male                                       298  ( 39.5%)
       Prefer not to say                            5  (  0.7%)
-    Ethnicity (simplified): n = 750 (missing 90); 6 categories; most frequent: White
-      White                                      480  ( 64.0%)
+    Ethnicity (simplified): n = 753 (missing 87); 6 categories; most frequent: White
+      White                                      491  ( 65.2%)
       Black                                      118  ( 15.7%)
-      Mixed                                       57  (  7.6%)
-      Asian                                       54  (  7.2%)
-      Other                                       21  (  2.8%)
-      Prefer not to say                           20  (  2.7%)
-    Country of residence: n = 757 (missing 83); 1 categories; most frequent: United States
-      United States                              757  (100.0%)
-    Country of birth: n = 757 (missing 83); 26 categories; most frequent: United States
-      United States                              698  ( 92.2%)
+      Mixed                                       53  (  7.0%)
+      Asian                                       49  (  6.5%)
+      Other                                       23  (  3.1%)
+      Prefer not to say                           19  (  2.5%)
+    Country of residence: n = 760 (missing 80); 1 categories; most frequent: United States
+      United States                              760  (100.0%)
+    Country of birth: n = 760 (missing 80); 25 categories; most frequent: United States
+      United States                              705  ( 92.8%)
       Kenya                                       13  (  1.7%)
-      Nigeria                                      9  (  1.2%)
+      Nigeria                                     10  (  1.3%)
       United Kingdom                               4  (  0.5%)
-      Germany                                      3  (  0.4%)
-      Other (pooled, 21 categories)               30  (  4.0%)
-    Nationality: n = 724 (missing 116); 13 categories; most frequent: United States
-      United States                              709  ( 97.9%)
+      Germany                                      1  (  0.1%)
+      Other (pooled, 20 categories)               27  (  3.6%)
+    Nationality: n = 728 (missing 112); 12 categories; most frequent: United States
+      United States                              713  ( 97.9%)
       United Kingdom                               2  (  0.3%)
-      Jamaica                                      3  (  0.4%)
-      Nigeria                                      1  (  0.1%)
-      Other (pooled, 9 categories)                 9  (  1.2%)
+      Jamaica                                      2  (  0.3%)
+      India                                        2  (  0.3%)
+      Other (pooled, 8 categories)                 9  (  1.2%)
 
   All: 1400 participants (700 teams)
-    Age: n = 1254 (missing 146); mean = 35.80, SD = 9.79, median = 35 (IQR 29-43), range 18-57
-    Sex: n = 1246 (missing 154); 3 categories; most frequent: Female
-      Female                                     786  ( 63.1%)
-      Male                                       455  ( 36.5%)
-      Prefer not to say                            5  (  0.4%)
-    Ethnicity (simplified): n = 1244 (missing 156); 6 categories; most frequent: White
-      White                                      847  ( 68.1%)
-      Black                                      169  ( 13.6%)
-      Mixed                                       88  (  7.1%)
-      Asian                                       82  (  6.6%)
+    Age: n = 1256 (missing 144); mean = 35.53, SD = 9.77, median = 35 (IQR 28-42), range 18-57
+    Sex: n = 1248 (missing 152); 3 categories; most frequent: Female
+      Female                                     778  ( 62.3%)
+      Male                                       464  ( 37.2%)
+      Prefer not to say                            6  (  0.5%)
+    Ethnicity (simplified): n = 1245 (missing 155); 6 categories; most frequent: White
+      White                                      860  ( 69.1%)
+      Black                                      166  ( 13.3%)
+      Mixed                                       83  (  6.7%)
+      Asian                                       79  (  6.3%)
       Other                                       38  (  3.1%)
-      Prefer not to say                           20  (  1.6%)
-    Country of residence: n = 1254 (missing 146); 1 categories; most frequent: United States
-      United States                             1254  (100.0%)
-    Country of birth: n = 1254 (missing 146); 31 categories; most frequent: United States
-      United States                             1178  ( 93.9%)
+      Prefer not to say                           19  (  1.5%)
+    Country of residence: n = 1256 (missing 144); 1 categories; most frequent: United States
+      United States                             1256  (100.0%)
+    Country of birth: n = 1256 (missing 144); 30 categories; most frequent: United States
+      United States                             1185  ( 94.3%)
       Kenya                                       13  (  1.0%)
-      Nigeria                                     11  (  0.9%)
-      United Kingdom                               7  (  0.6%)
-      Germany                                      5  (  0.4%)
-      Other (pooled, 26 categories)               40  (  3.2%)
-    Nationality: n = 1211 (missing 189); 24 categories; most frequent: United States
-      United States                             1181  ( 97.5%)
-      United Kingdom                               4  (  0.3%)
+      Nigeria                                     10  (  0.8%)
+      United Kingdom                               8  (  0.6%)
+      Germany                                      4  (  0.3%)
+      Other (pooled, 25 categories)               36  (  2.9%)
+    Nationality: n = 1213 (missing 187); 21 categories; most frequent: United States
+      United States                             1183  ( 97.5%)
+      United Kingdom                               5  (  0.4%)
       Jamaica                                      4  (  0.3%)
-      Nigeria                                      2  (  0.2%)
-      Trinidad and Tobago                          1  (  0.1%)
-      Other (pooled, 19 categories)               19  (  1.6%)
+      India                                        2  (  0.2%)
+      Portugal                                     2  (  0.2%)
+      Other (pooled, 16 categories)               17  (  1.4%)
 
 Draft for Methods (Participants):
-Main experiment: (mean age = $37.98$; SD = $9.83$; $n = 497$ participants with age data; sex: Female: 331 (67\%), Male: 164 (33\%); most frequent countries of residence: United States: 497 (100\%))
-Second round: (mean age = $34.37$; SD = $9.49$; $n = 757$ participants with age data; sex: Female: 455 (61\%), Male: 291 (39\%), Prefer not to say: 5 (1\%); most frequent countries of residence: United States: 757 (100\%))
+Main experiment: (mean age = $37.81$; SD = $9.88$; $n = 496$ participants with age data; sex: Female: 327 (66\%), Male: 166 (34\%), Prefer not to say: 1 (0\%); most frequent countries of residence: United States: 496 (100\%))
+Second round: (mean age = $34.03$; SD = $9.42$; $n = 760$ participants with age data; sex: Female: 451 (60\%), Male: 298 (40\%), Prefer not to say: 5 (1\%); most frequent countries of residence: United States: 760 (100\%))
 
 Files: human_participants.csv, human_demographics.csv, human_demographics_table.tex

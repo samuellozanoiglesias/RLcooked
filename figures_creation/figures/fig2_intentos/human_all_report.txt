@@ -1,0 +1,202 @@
+====================================================================================================
+HUMAN DATA: selection, per-team metrics and demographics
+====================================================================================================
+Files read (rows, games, games already loaded from an earlier file):
+  combined_actions_with_demographics.zip:combined_actions_with_demographics.csv rows= 157868  games= 1412  duplicates=   0
+  oct2026_new_condition_encouraged.zip:combined_actions.csv                   rows=   3581  games=   35  duplicates=   0
+  oct2026_new_condition_encouraged_2.zip:combined_actions.csv                 rows=    786  games=    8  duplicates=   0
+  -> 1455 unique games in total
+
+All game versions found (games per condition x map); [USED] = analysed version:
+  [USED]   77  baseline_division_of_labor_large     [p(1, 2)_cs(1.0)_ws(0.1)]_[p(5, 2)_cs(0.1)_ws(1.0)]_ability_hints_large_map_with_collision
+  [USED]   73  encouraged_division_of_labor_large   [p(1, 2)_cs(1.0)_ws(0.1)]_[p(5, 2)_cs(0.1)_ws(1.0)]_ability_hints_large_map_with_collision
+  [USED]   75  baseline_division_of_labor_large     [p(1, 2)_cs(1.0)_ws(0.2)]_[p(5, 2)_cs(1.0)_ws(1.0)]_ability_hints_large_map_with_collision
+  [USED]   74  encouraged_division_of_labor_large   [p(1, 2)_cs(1.0)_ws(0.2)]_[p(5, 2)_cs(1.0)_ws(1.0)]_ability_hints_large_map_with_collision
+           34  baseline_division_of_labor_v2        [p(1, 2)_cs(1.0)_ws(0.4)]_[p(5, 2)_cs(0.2)_ws(1.0)]_ability_hints
+            1  encouraged_division_of_labor         [p(1, 2)_cs(1.0)_ws(0.4)]_[p(5, 2)_cs(0.2)_ws(1.0)]_ability_hints
+           79  encouraged_division_of_labor_v2      [p(1, 2)_cs(1.0)_ws(0.4)]_[p(5, 2)_cs(0.2)_ws(1.0)]_ability_hints
+           70  baseline_division_of_labor_large     [p(1, 2)_cs(1.0)_ws(0.4)]_[p(5, 2)_cs(0.2)_ws(1.0)]_ability_hints_large_map
+           70  encouraged_division_of_labor_large   [p(1, 2)_cs(1.0)_ws(0.4)]_[p(5, 2)_cs(0.2)_ws(1.0)]_ability_hints_large_map
+  [USED]   85  baseline_division_of_labor_large     [p(1, 2)_cs(1.0)_ws(0.4)]_[p(5, 2)_cs(0.2)_ws(1.0)]_ability_hints_large_map_with_collision
+  [USED]   99  encouraged_division_of_labor_large   [p(1, 2)_cs(1.0)_ws(0.4)]_[p(5, 2)_cs(0.2)_ws(1.0)]_ability_hints_large_map_with_collision
+            1  encouraged_division_of_labor_large   [p(1, 2)_cs(1.0)_ws(0.4)]_[p(5, 2)_cs(1.0)_ws(1.0)]_ability_hints_large_map
+            1  encouraged_division_of_labor_large   [p(1, 2)_cs(1.0)_ws(0.4)]_[p(5, 2)_cs(1.0)_ws(1.0)]_ability_hints_large_map_with_collision
+  [USED]   97  baseline_division_of_labor_large     [p(1, 2)_cs(1.0)_ws(0.7)]_[p(5, 2)_cs(0.4)_ws(1.0)]_ability_hints_large_map_with_collision
+  [USED]  102  encouraged_division_of_labor_large   [p(1, 2)_cs(1.0)_ws(0.7)]_[p(5, 2)_cs(0.4)_ws(1.0)]_ability_hints_large_map_with_collision
+           67  encouraged_division_of_labor_large   [p(1, 2)_cs(1.0)_ws(1.0)]_[p(5, 2)_cs(0.2)_ws(1.0)]_ability_hints_large_map_with_collision
+           37  baseline_division_of_labor_v2        [p(1, 2)_cs(1.0)_ws(1.0)]_[p(5, 2)_cs(1.0)_ws(1.0)]_ability_hints
+           65  encouraged_division_of_labor_v2      [p(1, 2)_cs(1.0)_ws(1.0)]_[p(5, 2)_cs(1.0)_ws(1.0)]_ability_hints
+           70  baseline_division_of_labor_large     [p(1, 2)_cs(1.0)_ws(1.0)]_[p(5, 2)_cs(1.0)_ws(1.0)]_ability_hints_large_map
+           70  encouraged_division_of_labor_large   [p(1, 2)_cs(1.0)_ws(1.0)]_[p(5, 2)_cs(1.0)_ws(1.0)]_ability_hints_large_map
+  [USED]   81  baseline_division_of_labor_large     [p(1, 2)_cs(1.0)_ws(1.0)]_[p(5, 2)_cs(1.0)_ws(1.0)]_ability_hints_large_map_with_collision
+  [USED]   79  encouraged_division_of_labor_large   [p(1, 2)_cs(1.0)_ws(1.0)]_[p(5, 2)_cs(1.0)_ws(1.0)]_ability_hints_large_map_with_collision
+           22  encouraged_division_of_labor         [p(2, 2)_cs(1.0)_ws(0.5)]_[p(5, 2)_cs(0.5)_ws(1.0)]_ability_hints
+            2  forced_division_of_labor             [p(2, 2)_cs(1.0)_ws(0.5)]_[p(5, 2)_cs(0.5)_ws(1.0)]_ability_hints
+           24  encouraged_division_of_labor         [p(2, 2)_cs(1.0)_ws(1.0)]_[p(5, 2)_cs(1.0)_ws(1.0)]_ability_hints
+
+Test phase only: deliveries and cuts are counted in phase == 'test'; selected games without any test-phase row: 0
+
+Selection: ALL available teams per ability pair x map (--all_teams), in the order of the CSV files:
+  (100%, 100%) Open  available=  81  used= 81  dates 2025-11-25 .. 2025-11-30
+        from: combined_actions_with_demographics.zip=81
+  (100%, 100%) PB    available=  79  used= 79  dates 2025-11-24 .. 2025-11-26
+        from: combined_actions_with_demographics.zip=79
+  (70%, 40%)   Open  available=  97  used= 97  dates 2026-04-30 .. 2026-05-03
+        from: combined_actions_with_demographics.zip=97
+  (70%, 40%)   PB    available= 102  used=102  dates 2026-04-30 .. 2026-05-02
+        from: combined_actions_with_demographics.zip=102
+  (40%, 20%)   Open  available=  85  used= 85  dates 2025-11-25 .. 2025-12-01
+        from: combined_actions_with_demographics.zip=85
+  (40%, 20%)   PB    available=  99  used= 99  dates 2025-11-24 .. 2025-11-27
+        from: combined_actions_with_demographics.zip=99
+  (20%, 100%)  Open  available=  75  used= 75  dates 2026-06-15 .. 2026-07-06
+        from: combined_actions_with_demographics.zip=75
+  (20%, 100%)  PB    available=  74  used= 74  dates 2026-06-15 .. 2026-07-06
+        from: combined_actions_with_demographics.zip=74
+  (10%, 10%)   Open  available=  77  used= 77  dates 2026-10-22 .. 2026-10-22
+        from: combined_actions_with_demographics.zip=77
+  (10%, 10%)   PB    available=  73  used= 73  dates 2026-07-09 .. 2026-10-27
+        from: combined_actions_with_demographics.zip=30, oct2026_new_condition_encouraged.zip=35, oct2026_new_condition_encouraged_2.zip=8
+
+Selected games -> human_all_selected_games.csv:
+  game_id: all 842 selected games unique  OK
+Per-team data -> human_all_teams.csv (842 teams)
+
+Teams with no deliveries or no cuts (specialization index 0): 41
+    (10%, 10%)   Open 15
+    (10%, 10%)   PB   9
+    (20%, 100%)  Open 4
+    (20%, 100%)  PB   2
+    (40%, 20%)   PB   3
+    (70%, 40%)   Open 2
+    (70%, 40%)   PB   3
+    (100%, 100%) PB   3
+
+Selected teams with an idle player (filtered out in fig2 with --filter_idle):
+  condition          teams  no action  no cut & no delivery
+  (10%, 10%) Open       77          4                    20
+  (10%, 10%) PB         73          3                    12
+  (20%, 100%) Open      75          4                    16
+  (20%, 100%) PB        74          1                     2
+  (40%, 20%) Open       85          3                     5
+  (40%, 20%) PB         99          3                     4
+  (70%, 40%) Open       97          9                    12
+  (70%, 40%) PB        102          2                     3
+  (100%, 100%) Open     81          2                     5
+  (100%, 100%) PB       79          3                     6
+
+Collection batches (cells whose games span more than 30 days):
+  (10%, 10%) PB: batch 1 n=30, batch 2 n=43
+      Game score: batch 2 > batch 1: ($5.23 \pm 0.40$ vs.\ $3.60 \pm 0.59$; Welch's $t(53.4) = 2.28$, $p = .026$)
+      Specialization index: batch 2 > batch 1: ($90.9 \pm 4.4\%$ vs.\ $66.6 \pm 8.3\%$; Welch's $t(44.8) = 2.59$, $p = .013$)
+
+Demographic sources:
+  combined_actions_with_demographics.zip:combined_actions_with_demographics.csv linked by (game_id, player_id); variables: age, sex, ethnicity, country_of_birth, country_of_residence, nationality
+      seats with data in this file: 1427; newly filled: 1427
+  oct2026_new_condition_encouraged.zip:combined_actions_with_demographics.csv linked by (game_id, player_id); variables: age, sex, ethnicity, country_of_birth, country_of_residence, nationality
+      seats with data in this file: 65; newly filled: 65
+  oct2026_new_condition_encouraged.zip:combined_actions_with_history_and_demographics.csv linked by (game_id, player_id); variables: age, sex, ethnicity, country_of_birth, country_of_residence, nationality
+      seats with data in this file: 65; newly filled: 0
+  oct2026_new_condition_encouraged_2.zip:combined_actions_with_demographics.csv linked by (game_id, player_id); variables: age, sex, ethnicity, country_of_birth, country_of_residence, nationality
+      seats with data in this file: 14; newly filled: 14
+  oct2026_new_condition_encouraged_2.zip:combined_actions_with_history_and_demographics.csv linked by (game_id, player_id); variables: age, sex, ethnicity, country_of_birth, country_of_residence, nationality
+      seats with data in this file: 14; newly filled: 0
+  -> seats with at least one demographic value: 1506 of 1684
+
+====================================================================================================
+DEMOGRAPHICS (one row per participant = player seat of a selected team)
+====================================================================================================
+Prolific placeholders CONSENT_REVOKED / DATA_EXPIRED and empty values count as missing; 'Prefer not to say' is kept as a category.
+
+  Main experiment: 688 participants (344 teams)
+    Age: n = 610 (missing 78); mean = 38.08, SD = 9.83, median = 37 (IQR 31-46), range 19-57
+    Sex: n = 608 (missing 80); 3 categories; most frequent: Female
+      Female                                     399  ( 65.6%)
+      Male                                       208  ( 34.2%)
+      Prefer not to say                            1  (  0.2%)
+    Ethnicity (simplified): n = 605 (missing 83); 5 categories; most frequent: White
+      White                                      451  ( 74.5%)
+      Black                                       60  (  9.9%)
+      Mixed                                       39  (  6.4%)
+      Asian                                       36  (  6.0%)
+      Other                                       19  (  3.1%)
+    Country of residence: n = 610 (missing 78); 1 categories; most frequent: United States
+      United States                              610  (100.0%)
+    Country of birth: n = 610 (missing 78); 17 categories; most frequent: United States
+      United States                              587  ( 96.2%)
+      Nigeria                                      2  (  0.3%)
+      United Kingdom                               4  (  0.7%)
+      Germany                                      3  (  0.5%)
+      Other (pooled, 13 categories)               14  (  2.3%)
+    Nationality: n = 598 (missing 90); 17 categories; most frequent: United States
+      United States                              578  ( 96.7%)
+      United Kingdom                               3  (  0.5%)
+      Jamaica                                      2  (  0.3%)
+      Nigeria                                      1  (  0.2%)
+      Other (pooled, 13 categories)               14  (  2.3%)
+
+  Second round: 996 participants (498 teams)
+    Age: n = 896 (missing 100); mean = 34.31, SD = 9.51, median = 33 (IQR 27-40), range 18-57
+    Sex: n = 890 (missing 106); 3 categories; most frequent: Female
+      Female                                     537  ( 60.3%)
+      Male                                       347  ( 39.0%)
+      Prefer not to say                            6  (  0.7%)
+    Ethnicity (simplified): n = 889 (missing 107); 6 categories; most frequent: White
+      White                                      576  ( 64.8%)
+      Black                                      140  ( 15.7%)
+      Mixed                                       67  (  7.5%)
+      Asian                                       59  (  6.6%)
+      Other                                       26  (  2.9%)
+      Prefer not to say                           21  (  2.4%)
+    Country of residence: n = 896 (missing 100); 1 categories; most frequent: United States
+      United States                              896  (100.0%)
+    Country of birth: n = 896 (missing 100); 30 categories; most frequent: United States
+      United States                              827  ( 92.3%)
+      Kenya                                       14  (  1.6%)
+      Nigeria                                     10  (  1.1%)
+      United Kingdom                               5  (  0.6%)
+      Germany                                      3  (  0.3%)
+      Other (pooled, 25 categories)               37  (  4.1%)
+    Nationality: n = 857 (missing 139); 13 categories; most frequent: United States
+      United States                              839  ( 97.9%)
+      United Kingdom                               2  (  0.2%)
+      Jamaica                                      3  (  0.4%)
+      Nigeria                                      2  (  0.2%)
+      Canada                                       2  (  0.2%)
+      Other (pooled, 8 categories)                 9  (  1.1%)
+
+  All: 1684 participants (842 teams)
+    Age: n = 1506 (missing 178); mean = 35.83, SD = 9.82, median = 35 (IQR 28-43), range 18-57
+    Sex: n = 1498 (missing 186); 3 categories; most frequent: Female
+      Female                                     936  ( 62.5%)
+      Male                                       555  ( 37.0%)
+      Prefer not to say                            7  (  0.5%)
+    Ethnicity (simplified): n = 1494 (missing 190); 6 categories; most frequent: White
+      White                                     1027  ( 68.7%)
+      Black                                      200  ( 13.4%)
+      Mixed                                      106  (  7.1%)
+      Asian                                       95  (  6.4%)
+      Other                                       45  (  3.0%)
+      Prefer not to say                           21  (  1.4%)
+    Country of residence: n = 1506 (missing 178); 1 categories; most frequent: United States
+      United States                             1506  (100.0%)
+    Country of birth: n = 1506 (missing 178); 37 categories; most frequent: United States
+      United States                             1414  ( 93.9%)
+      Kenya                                       14  (  0.9%)
+      Nigeria                                     12  (  0.8%)
+      United Kingdom                               9  (  0.6%)
+      Germany                                      6  (  0.4%)
+      Other (pooled, 32 categories)               51  (  3.4%)
+    Nationality: n = 1455 (missing 229); 26 categories; most frequent: United States
+      United States                             1417  ( 97.4%)
+      United Kingdom                               5  (  0.3%)
+      Jamaica                                      5  (  0.3%)
+      Nigeria                                      3  (  0.2%)
+      Canada                                       2  (  0.1%)
+      Other (pooled, 21 categories)               23  (  1.6%)
+
+Draft for Methods (Participants):
+Main experiment: (mean age = $38.08$; SD = $9.83$; $n = 610$ participants with age data; sex: Female: 399 (66\%), Male: 208 (34\%), Prefer not to say: 1 (0\%); most frequent countries of residence: United States: 610 (100\%))
+Second round: (mean age = $34.31$; SD = $9.51$; $n = 896$ participants with age data; sex: Female: 537 (60\%), Male: 347 (39\%), Prefer not to say: 6 (1\%); most frequent countries of residence: United States: 896 (100\%))
+
+Files: human_all_participants.csv, human_all_demographics.csv, human_all_demographics_table.tex

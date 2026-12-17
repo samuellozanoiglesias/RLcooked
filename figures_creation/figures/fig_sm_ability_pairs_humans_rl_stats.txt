@@ -24,95 +24,95 @@ HUMANS (unit = team)
 
 --- Humans: descriptives (unit = team; mean +- SEM) ---
   Game score:
-    (100%, 100%) Open n= 70  $8.60 \pm 0.38$            SD=  3.22  median=  9.00
-    (100%, 100%) PB   n= 70  $5.97 \pm 0.36$            SD=  3.00  median=  6.00
-    (70%, 40%)   Open n= 70  $6.70 \pm 0.31$            SD=  2.62  median=  7.00
-    (70%, 40%)   PB   n= 70  $7.66 \pm 0.40$            SD=  3.32  median=  8.50
-    (40%, 20%)   Open n= 70  $5.31 \pm 0.25$            SD=  2.10  median=  5.00
-    (40%, 20%)   PB   n= 70  $6.94 \pm 0.37$            SD=  3.10  median=  8.00
-    (20%, 100%)  Open n= 70  $4.79 \pm 0.30$            SD=  2.54  median=  5.00
-    (20%, 100%)  PB   n= 70  $7.13 \pm 0.36$            SD=  3.01  median=  8.00
-    (10%, 10%)   Open n= 70  $2.33 \pm 0.24$            SD=  1.99  median=  2.00
-    (10%, 10%)   PB   n= 70  $4.61 \pm 0.35$            SD=  2.95  median=  5.00
+    (100%, 100%) Open n= 70  $8.53 \pm 0.38$            SD=  3.16  median=  9.00
+    (100%, 100%) PB   n= 70  $5.90 \pm 0.34$            SD=  2.88  median=  6.00
+    (70%, 40%)   Open n= 70  $6.90 \pm 0.29$            SD=  2.44  median=  7.00
+    (70%, 40%)   PB   n= 70  $7.47 \pm 0.40$            SD=  3.32  median=  8.00
+    (40%, 20%)   Open n= 70  $5.44 \pm 0.25$            SD=  2.11  median=  5.00
+    (40%, 20%)   PB   n= 70  $6.97 \pm 0.39$            SD=  3.24  median=  8.00
+    (20%, 100%)  Open n= 70  $4.80 \pm 0.31$            SD=  2.56  median=  5.00
+    (20%, 100%)  PB   n= 70  $7.44 \pm 0.32$            SD=  2.66  median=  8.00
+    (10%, 10%)   Open n= 70  $2.31 \pm 0.23$            SD=  1.93  median=  2.00
+    (10%, 10%)   PB   n= 70  $4.51 \pm 0.36$            SD=  2.99  median=  5.00
   Specialization index:
-    (100%, 100%) Open n= 70  $47.9 \pm 4.4\%$           SD= 36.87  median= 46.06
-    (100%, 100%) PB   n= 70  $64.3 \pm 4.6\%$           SD= 38.33  median= 81.67
-    (70%, 40%)   Open n= 70  $35.6 \pm 4.5\%$           SD= 38.03  median= 18.57
-    (70%, 40%)   PB   n= 70  $83.0 \pm 3.9\%$           SD= 32.62  median=100.00
-    (40%, 20%)   Open n= 70  $40.5 \pm 4.7\%$           SD= 39.24  median= 20.42
-    (40%, 20%)   PB   n= 70  $88.7 \pm 3.2\%$           SD= 27.11  median=100.00
-    (20%, 100%)  Open n= 70  $25.7 \pm 3.7\%$           SD= 30.92  median= 12.20
-    (20%, 100%)  PB   n= 70  $92.3 \pm 2.9\%$           SD= 24.34  median=100.00
-    (10%, 10%)   Open n= 70  $28.5 \pm 3.5\%$           SD= 29.52  median= 25.00
-    (10%, 10%)   PB   n= 70  $81.5 \pm 4.5\%$           SD= 37.73  median=100.00
+    (100%, 100%) Open n= 70  $43.9 \pm 4.3\%$           SD= 36.39  median= 29.58
+    (100%, 100%) PB   n= 70  $63.4 \pm 4.5\%$           SD= 37.68  median= 78.09
+    (70%, 40%)   Open n= 70  $36.7 \pm 4.5\%$           SD= 37.77  median= 21.83
+    (70%, 40%)   PB   n= 70  $84.4 \pm 3.8\%$           SD= 31.73  median=100.00
+    (40%, 20%)   Open n= 70  $38.7 \pm 4.6\%$           SD= 38.76  median= 19.52
+    (40%, 20%)   PB   n= 70  $86.6 \pm 3.6\%$           SD= 29.79  median=100.00
+    (20%, 100%)  Open n= 70  $26.6 \pm 3.8\%$           SD= 31.61  median= 15.00
+    (20%, 100%)  PB   n= 70  $96.5 \pm 1.7\%$           SD= 14.36  median=100.00
+    (10%, 10%)   Open n= 70  $26.5 \pm 3.5\%$           SD= 29.19  median= 25.00
+    (10%, 10%)   PB   n= 70  $80.1 \pm 4.6\%$           SD= 38.89  median=100.00
 
 --- Humans: main experiment, HA (100%, 100%) vs MA (40%, 20%) (two-way ANOVA: ability x map, between-team factors) ---
   Game score:
-    map              ($F(1,276) = 2.10$, $p = .149$, $\eta_p^2 = .01$)
-    ability          ($F(1,276) = 11.23$, $p < .001$, $\eta_p^2 = .04$)
-    map x ability    ($F(1,276) = 38.00$, $p < .001$, $\eta_p^2 = .12$)
-    Open HA > MA: ($8.60 \pm 0.38$ vs.\ $5.31 \pm 0.25$; Welch's $t(118.8) = 7.15$, $p < .001$)
-    PB   MA > HA: ($6.94 \pm 0.37$ vs.\ $5.97 \pm 0.36$; Welch's $t(137.8) = 1.88$, $p = .062$)
+    map              ($F(1,276) = 2.54$, $p = .112$, $\eta_p^2 = .01$)
+    ability          ($F(1,276) = 8.53$, $p = .004$, $\eta_p^2 = .03$)
+    map x ability    ($F(1,276) = 36.34$, $p < .001$, $\eta_p^2 = .12$)
+    Open HA > MA: ($8.53 \pm 0.38$ vs.\ $5.44 \pm 0.25$; Welch's $t(120.3) = 6.79$, $p < .001$)
+    PB   MA > HA: ($6.97 \pm 0.39$ vs.\ $5.90 \pm 0.34$; Welch's $t(136.1) = 2.07$, $p = .041$)
   Specialization index:
-    map              ($F(1,276) = 57.19$, $p < .001$, $\eta_p^2 = .17$)
-    ability          ($F(1,276) = 3.97$, $p = .047$, $\eta_p^2 = .01$)
-    map x ability    ($F(1,276) = 13.84$, $p < .001$, $\eta_p^2 = .05$)
-    Open HA > MA: ($47.9 \pm 4.4\%$ vs.\ $40.5 \pm 4.7\%$; Welch's $t(137.5) = 1.15$, $p = .254$)
-    PB   MA > HA: ($88.7 \pm 3.2\%$ vs.\ $64.3 \pm 4.6\%$; Welch's $t(124.2) = 4.35$, $p < .001$)
+    map              ($F(1,276) = 61.82$, $p < .001$, $\eta_p^2 = .18$)
+    ability          ($F(1,276) = 4.44$, $p = .036$, $\eta_p^2 = .02$)
+    map x ability    ($F(1,276) = 10.91$, $p = .001$, $\eta_p^2 = .04$)
+    Open HA > MA: ($43.9 \pm 4.3\%$ vs.\ $38.7 \pm 4.6\%$; Welch's $t(137.5) = 0.81$, $p = .422$)
+    PB   MA > HA: ($86.6 \pm 3.6\%$ vs.\ $63.4 \pm 4.5\%$; Welch's $t(131.0) = 4.04$, $p < .001$)
 
 --- Humans: all ability pairs (5 x 2) ---
   Game score: omnibus two-way ANOVA, ability pair x map
-    map                    ($F(1,690) = 18.54$, $p < .001$, $\eta_p^2 = .03$)
-    ability pair           ($F(4,690) = 41.67$, $p < .001$, $\eta_p^2 = .19$)
-    map x ability pair     ($F(4,690) = 18.71$, $p < .001$, $\eta_p^2 = .10$)
+    map                    ($F(1,690) = 17.01$, $p < .001$, $\eta_p^2 = .02$)
+    ability pair           ($F(4,690) = 43.97$, $p < .001$, $\eta_p^2 = .20$)
+    map x ability pair     ($F(4,690) = 20.20$, $p < .001$, $\eta_p^2 = .10$)
   Game score: each MA pair vs HA (100%, 100%) within map (Welch; Holm over 8; Mann-Whitney U, Holm, as rank-based check)
-    Open HA > $(70\%, 40\%)$: ($8.60 \pm 0.38$ vs.\ $6.70 \pm 0.31$; Welch's $t(132.6) = 3.83$, $p < .001$); $p_{\text{Holm}} < .001$; MWU $p_{\text{Holm}} = .001$
-    PB   $(70\%, 40\%)$ > HA: ($7.66 \pm 0.40$ vs.\ $5.97 \pm 0.36$; Welch's $t(136.6) = 3.15$, $p = .002$); $p_{\text{Holm}} = .008$; MWU $p_{\text{Holm}} = .006$
-    Open HA > $(40\%, 20\%)$: ($8.60 \pm 0.38$ vs.\ $5.31 \pm 0.25$; Welch's $t(118.8) = 7.15$, $p < .001$); $p_{\text{Holm}} < .001$; MWU $p_{\text{Holm}} < .001$
-    PB   $(40\%, 20\%)$ > HA: ($6.94 \pm 0.37$ vs.\ $5.97 \pm 0.36$; Welch's $t(137.8) = 1.88$, $p = .062$); $p_{\text{Holm}} = .062$; MWU $p_{\text{Holm}} = .046$
-    Open HA > $(20\%, 100\%)$: ($8.60 \pm 0.38$ vs.\ $4.79 \pm 0.30$; Welch's $t(130.8) = 7.79$, $p < .001$); $p_{\text{Holm}} < .001$; MWU $p_{\text{Holm}} < .001$
-    PB   $(20\%, 100\%)$ > HA: ($7.13 \pm 0.36$ vs.\ $5.97 \pm 0.36$; Welch's $t(138.0) = 2.28$, $p = .024$); $p_{\text{Holm}} = .048$; MWU $p_{\text{Holm}} = .046$
-    Open HA > $(10\%, 10\%)$: ($8.60 \pm 0.38$ vs.\ $2.33 \pm 0.24$; Welch's $t(115.1) = 13.86$, $p < .001$); $p_{\text{Holm}} < .001$; MWU $p_{\text{Holm}} < .001$
-    PB   HA > $(10\%, 10\%)$: ($5.97 \pm 0.36$ vs.\ $4.61 \pm 0.35$; Welch's $t(138.0) = 2.70$, $p = .008$); $p_{\text{Holm}} = .023$; MWU $p_{\text{Holm}} = .046$
+    Open HA > $(70\%, 40\%)$: ($8.53 \pm 0.38$ vs.\ $6.90 \pm 0.29$; Welch's $t(129.6) = 3.41$, $p < .001$); $p_{\text{Holm}} = .004$; MWU $p_{\text{Holm}} = .005$
+    PB   $(70\%, 40\%)$ > HA: ($7.47 \pm 0.40$ vs.\ $5.90 \pm 0.34$; Welch's $t(135.3) = 2.99$, $p = .003$); $p_{\text{Holm}} = .010$; MWU $p_{\text{Holm}} = .006$
+    Open HA > $(40\%, 20\%)$: ($8.53 \pm 0.38$ vs.\ $5.44 \pm 0.25$; Welch's $t(120.3) = 6.79$, $p < .001$); $p_{\text{Holm}} < .001$; MWU $p_{\text{Holm}} < .001$
+    PB   $(40\%, 20\%)$ > HA: ($6.97 \pm 0.39$ vs.\ $5.90 \pm 0.34$; Welch's $t(136.1) = 2.07$, $p = .041$); $p_{\text{Holm}} = .041$; MWU $p_{\text{Holm}} = .029$
+    Open HA > $(20\%, 100\%)$: ($8.53 \pm 0.38$ vs.\ $4.80 \pm 0.31$; Welch's $t(132.3) = 7.67$, $p < .001$); $p_{\text{Holm}} < .001$; MWU $p_{\text{Holm}} < .001$
+    PB   $(20\%, 100\%)$ > HA: ($7.44 \pm 0.32$ vs.\ $5.90 \pm 0.34$; Welch's $t(137.1) = 3.29$, $p = .001$); $p_{\text{Holm}} = .005$; MWU $p_{\text{Holm}} = .006$
+    Open HA > $(10\%, 10\%)$: ($8.53 \pm 0.38$ vs.\ $2.31 \pm 0.23$; Welch's $t(114.2) = 14.04$, $p < .001$); $p_{\text{Holm}} < .001$; MWU $p_{\text{Holm}} < .001$
+    PB   HA > $(10\%, 10\%)$: ($5.90 \pm 0.34$ vs.\ $4.51 \pm 0.36$; Welch's $t(137.8) = 2.79$, $p = .006$); $p_{\text{Holm}} = .012$; MWU $p_{\text{Holm}} = .024$
   Game score: Map x Ability interaction, each MA pair vs HA (2 x 2 ANOVA; Holm over 4)
-    (70%, 40%)   ($F(1,276) = 24.17$, $p < .001$, $\eta_p^2 = .08$; $p_{\text{Holm}} < .001$)
-    (40%, 20%)   ($F(1,276) = 38.00$, $p < .001$, $\eta_p^2 = .12$; $p_{\text{Holm}} < .001$)
-    (20%, 100%)  ($F(1,276) = 49.69$, $p < .001$, $\eta_p^2 = .15$; $p_{\text{Holm}} < .001$)
-    (10%, 10%)   ($F(1,276) = 52.81$, $p < .001$, $\eta_p^2 = .16$; $p_{\text{Holm}} < .001$)
+    (70%, 40%)   ($F(1,276) = 20.31$, $p < .001$, $\eta_p^2 = .07$; $p_{\text{Holm}} < .001$)
+    (40%, 20%)   ($F(1,276) = 36.34$, $p < .001$, $\eta_p^2 = .12$; $p_{\text{Holm}} < .001$)
+    (20%, 100%)  ($F(1,276) = 60.84$, $p < .001$, $\eta_p^2 = .18$; $p_{\text{Holm}} < .001$)
+    (10%, 10%)   ($F(1,276) = 52.71$, $p < .001$, $\eta_p^2 = .16$; $p_{\text{Holm}} < .001$)
   Specialization index: omnibus two-way ANOVA, ability pair x map
-    map                    ($F(1,690) = 327.59$, $p < .001$, $\eta_p^2 = .32$)
-    ability pair           ($F(4,690) = 1.70$, $p = .148$, $\eta_p^2 = .01$)
-    map x ability pair     ($F(4,690) = 10.34$, $p < .001$, $\eta_p^2 = .06$)
+    map                    ($F(1,690) = 357.44$, $p < .001$, $\eta_p^2 = .34$)
+    ability pair           ($F(4,690) = 2.56$, $p = .038$, $\eta_p^2 = .01$)
+    map x ability pair     ($F(4,690) = 10.38$, $p < .001$, $\eta_p^2 = .06$)
   Specialization index: each MA pair vs HA (100%, 100%) within map (Welch; Holm over 8; Mann-Whitney U, Holm, as rank-based check)
-    Open HA > $(70\%, 40\%)$: ($47.9 \pm 4.4\%$ vs.\ $35.6 \pm 4.5\%$; Welch's $t(137.9) = 1.94$, $p = .055$); $p_{\text{Holm}} = .109$; MWU $p_{\text{Holm}} = .038$
-    PB   $(70\%, 40\%)$ > HA: ($83.0 \pm 3.9\%$ vs.\ $64.3 \pm 4.6\%$; Welch's $t(134.6) = 3.11$, $p = .002$); $p_{\text{Holm}} = .009$; MWU $p_{\text{Holm}} = .005$
-    Open HA > $(40\%, 20\%)$: ($47.9 \pm 4.4\%$ vs.\ $40.5 \pm 4.7\%$; Welch's $t(137.5) = 1.15$, $p = .254$); $p_{\text{Holm}} = .254$; MWU $p_{\text{Holm}} = .172$
-    PB   $(40\%, 20\%)$ > HA: ($88.7 \pm 3.2\%$ vs.\ $64.3 \pm 4.6\%$; Welch's $t(124.2) = 4.35$, $p < .001$); $p_{\text{Holm}} < .001$; MWU $p_{\text{Holm}} < .001$
-    Open HA > $(20\%, 100\%)$: ($47.9 \pm 4.4\%$ vs.\ $25.7 \pm 3.7\%$; Welch's $t(133.9) = 3.85$, $p < .001$); $p_{\text{Holm}} = .001$; MWU $p_{\text{Holm}} < .001$
-    PB   $(20\%, 100\%)$ > HA: ($92.3 \pm 2.9\%$ vs.\ $64.3 \pm 4.6\%$; Welch's $t(116.9) = 5.15$, $p < .001$); $p_{\text{Holm}} < .001$; MWU $p_{\text{Holm}} < .001$
-    Open HA > $(10\%, 10\%)$: ($47.9 \pm 4.4\%$ vs.\ $28.5 \pm 3.5\%$; Welch's $t(131.7) = 3.44$, $p < .001$); $p_{\text{Holm}} = .004$; MWU $p_{\text{Holm}} = .003$
-    PB   $(10\%, 10\%)$ > HA: ($81.5 \pm 4.5\%$ vs.\ $64.3 \pm 4.6\%$; Welch's $t(138.0) = 2.68$, $p = .008$); $p_{\text{Holm}} = .025$; MWU $p_{\text{Holm}} = .004$
+    Open HA > $(70\%, 40\%)$: ($43.9 \pm 4.3\%$ vs.\ $36.7 \pm 4.5\%$; Welch's $t(137.8) = 1.14$, $p = .255$); $p_{\text{Holm}} = .509$; MWU $p_{\text{Holm}} = .269$
+    PB   $(70\%, 40\%)$ > HA: ($84.4 \pm 3.8\%$ vs.\ $63.4 \pm 4.5\%$; Welch's $t(134.1) = 3.57$, $p < .001$); $p_{\text{Holm}} = .003$; MWU $p_{\text{Holm}} = .002$
+    Open HA > $(40\%, 20\%)$: ($43.9 \pm 4.3\%$ vs.\ $38.7 \pm 4.6\%$; Welch's $t(137.5) = 0.81$, $p = .422$); $p_{\text{Holm}} = .509$; MWU $p_{\text{Holm}} = .269$
+    PB   $(40\%, 20\%)$ > HA: ($86.6 \pm 3.6\%$ vs.\ $63.4 \pm 4.5\%$; Welch's $t(131.0) = 4.04$, $p < .001$); $p_{\text{Holm}} < .001$; MWU $p_{\text{Holm}} < .001$
+    Open HA > $(20\%, 100\%)$: ($43.9 \pm 4.3\%$ vs.\ $26.6 \pm 3.8\%$; Welch's $t(135.4) = 2.99$, $p = .003$); $p_{\text{Holm}} = .013$; MWU $p_{\text{Holm}} = .009$
+    PB   $(20\%, 100\%)$ > HA: ($96.5 \pm 1.7\%$ vs.\ $63.4 \pm 4.5\%$; Welch's $t(88.6) = 6.88$, $p < .001$); $p_{\text{Holm}} < .001$; MWU $p_{\text{Holm}} < .001$
+    Open HA > $(10\%, 10\%)$: ($43.9 \pm 4.3\%$ vs.\ $26.5 \pm 3.5\%$; Welch's $t(131.8) = 3.11$, $p = .002$); $p_{\text{Holm}} = .012$; MWU $p_{\text{Holm}} = .007$
+    PB   $(10\%, 10\%)$ > HA: ($80.1 \pm 4.6\%$ vs.\ $63.4 \pm 4.5\%$; Welch's $t(137.9) = 2.58$, $p = .011$); $p_{\text{Holm}} = .033$; MWU $p_{\text{Holm}} = .006$
   Specialization index: Map x Ability interaction, each MA pair vs HA (2 x 2 ANOVA; Holm over 4)
-    (70%, 40%)   ($F(1,276) = 12.61$, $p < .001$, $\eta_p^2 = .04$; $p_{\text{Holm}} < .001$)
-    (40%, 20%)   ($F(1,276) = 13.84$, $p < .001$, $\eta_p^2 = .05$; $p_{\text{Holm}} < .001$)
-    (20%, 100%)  ($F(1,276) = 40.18$, $p < .001$, $\eta_p^2 = .13$; $p_{\text{Holm}} < .001$)
-    (10%, 10%)   ($F(1,276) = 18.35$, $p < .001$, $\eta_p^2 = .06$; $p_{\text{Holm}} < .001$)
+    (70%, 40%)   ($F(1,276) = 10.73$, $p = .001$, $\eta_p^2 = .04$; $p_{\text{Holm}} = .002$)
+    (40%, 20%)   ($F(1,276) = 10.91$, $p = .001$, $\eta_p^2 = .04$; $p_{\text{Holm}} = .002$)
+    (20%, 100%)  ($F(1,276) = 44.99$, $p < .001$, $\eta_p^2 = .14$; $p_{\text{Holm}} < .001$)
+    (10%, 10%)   ($F(1,276) = 15.87$, $p < .001$, $\eta_p^2 = .05$; $p_{\text{Holm}} < .001$)
 
 LaTeX table (all ability pairs, mean +- SEM across teams):
 \begin{tabular}{llccc}
 \toprule
 Map & (walk, cut) & Game score & Spec.\ index & Teams \\
 \midrule
-Open & $(100\%, 100\%)$ & $8.60 \pm 0.38$ & $47.9 \pm 4.4\%$ & 70 \\
-Open & $(70\%, 40\%)$ & $6.70 \pm 0.31$ & $35.6 \pm 4.5\%$ & 70 \\
-Open & $(40\%, 20\%)$ & $5.31 \pm 0.25$ & $40.5 \pm 4.7\%$ & 70 \\
-Open & $(20\%, 100\%)$ & $4.79 \pm 0.30$ & $25.7 \pm 3.7\%$ & 70 \\
-Open & $(10\%, 10\%)$ & $2.33 \pm 0.24$ & $28.5 \pm 3.5\%$ & 70 \\
-PB   & $(100\%, 100\%)$ & $5.97 \pm 0.36$ & $64.3 \pm 4.6\%$ & 70 \\
-PB   & $(70\%, 40\%)$ & $7.66 \pm 0.40$ & $83.0 \pm 3.9\%$ & 70 \\
-PB   & $(40\%, 20\%)$ & $6.94 \pm 0.37$ & $88.7 \pm 3.2\%$ & 70 \\
-PB   & $(20\%, 100\%)$ & $7.13 \pm 0.36$ & $92.3 \pm 2.9\%$ & 70 \\
-PB   & $(10\%, 10\%)$ & $4.61 \pm 0.35$ & $81.5 \pm 4.5\%$ & 70 \\
+Open & $(100\%, 100\%)$ & $8.53 \pm 0.38$ & $43.9 \pm 4.3\%$ & 70 \\
+Open & $(70\%, 40\%)$ & $6.90 \pm 0.29$ & $36.7 \pm 4.5\%$ & 70 \\
+Open & $(40\%, 20\%)$ & $5.44 \pm 0.25$ & $38.7 \pm 4.6\%$ & 70 \\
+Open & $(20\%, 100\%)$ & $4.80 \pm 0.31$ & $26.6 \pm 3.8\%$ & 70 \\
+Open & $(10\%, 10\%)$ & $2.31 \pm 0.23$ & $26.5 \pm 3.5\%$ & 70 \\
+PB   & $(100\%, 100\%)$ & $5.90 \pm 0.34$ & $63.4 \pm 4.5\%$ & 70 \\
+PB   & $(70\%, 40\%)$ & $7.47 \pm 0.40$ & $84.4 \pm 3.8\%$ & 70 \\
+PB   & $(40\%, 20\%)$ & $6.97 \pm 0.39$ & $86.6 \pm 3.6\%$ & 70 \\
+PB   & $(20\%, 100\%)$ & $7.44 \pm 0.32$ & $96.5 \pm 1.7\%$ & 70 \\
+PB   & $(10\%, 10\%)$ & $4.51 \pm 0.36$ & $80.1 \pm 4.6\%$ & 70 \\
 \bottomrule
 \end{tabular}
 
@@ -233,22 +233,22 @@ HUMANS vs RL
 
 --- Humans vs RL: MA - HA difference per map x ability cell (humans: teams; RL: simulated games) ---
   Game score:
-    (70%, 40%)   Open humans   -1.90   RL   -2.09   same direction
-    (70%, 40%)   PB   humans   +1.69   RL   +2.60   same direction
-    (40%, 20%)   Open humans   -3.29   RL   -3.38   same direction
-    (40%, 20%)   PB   humans   +0.97   RL   +1.54   same direction
-    (20%, 100%)  Open humans   -3.81   RL   -5.51   same direction
-    (20%, 100%)  PB   humans   +1.16   RL   -4.23   OPPOSITE DIRECTION
-    (10%, 10%)   Open humans   -6.27   RL   -8.79   same direction
-    (10%, 10%)   PB   humans   -1.36   RL   -5.62   same direction
-    same direction in 7/8 cells; Pearson $r = .79$, $p = .019$ (n = 8 cells)
+    (70%, 40%)   Open humans   -1.63   RL   -2.09   same direction
+    (70%, 40%)   PB   humans   +1.57   RL   +2.60   same direction
+    (40%, 20%)   Open humans   -3.09   RL   -3.38   same direction
+    (40%, 20%)   PB   humans   +1.07   RL   +1.54   same direction
+    (20%, 100%)  Open humans   -3.73   RL   -5.51   same direction
+    (20%, 100%)  PB   humans   +1.54   RL   -4.23   OPPOSITE DIRECTION
+    (10%, 10%)   Open humans   -6.21   RL   -8.79   same direction
+    (10%, 10%)   PB   humans   -1.39   RL   -5.62   same direction
+    same direction in 7/8 cells; Pearson $r = .78$, $p = .022$ (n = 8 cells)
   Specialization index:
-    (70%, 40%)   Open humans  -12.27   RL   -7.76   same direction
-    (70%, 40%)   PB   humans  +18.73   RL  +38.87   same direction
-    (40%, 20%)   Open humans   -7.38   RL   -8.71   same direction
-    (40%, 20%)   PB   humans  +24.39   RL  +36.72   same direction
-    (20%, 100%)  Open humans  -22.15   RL  -28.21   same direction
-    (20%, 100%)  PB   humans  +27.97   RL  -20.68   OPPOSITE DIRECTION
-    (10%, 10%)   Open humans  -19.41   RL  -31.88   same direction
-    (10%, 10%)   PB   humans  +17.23   RL  -47.82   OPPOSITE DIRECTION
-    same direction in 6/8 cells; Pearson $r = .41$, $p = .316$ (n = 8 cells)
+    (70%, 40%)   Open humans   -7.17   RL   -7.76   same direction
+    (70%, 40%)   PB   humans  +21.00   RL  +38.87   same direction
+    (40%, 20%)   Open humans   -5.12   RL   -8.71   same direction
+    (40%, 20%)   PB   humans  +23.17   RL  +36.72   same direction
+    (20%, 100%)  Open humans  -17.21   RL  -28.21   same direction
+    (20%, 100%)  PB   humans  +33.17   RL  -20.68   OPPOSITE DIRECTION
+    (10%, 10%)   Open humans  -17.32   RL  -31.88   same direction
+    (10%, 10%)   PB   humans  +16.72   RL  -47.82   OPPOSITE DIRECTION
+    same direction in 6/8 cells; Pearson $r = .40$, $p = .331$ (n = 8 cells)

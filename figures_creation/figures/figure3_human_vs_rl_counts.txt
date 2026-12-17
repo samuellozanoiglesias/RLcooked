@@ -3,10 +3,10 @@ FIG. 3 -- players per condition and archetype (rows of 3c / 3f)
 ================================================================================
 
 Humans (I, CS, CC, O):
-  Open HA (100%,100%)  total=  140   104     2     4    30
-  Open MA (40%,20%)    total=  140   108     8    14    10
-  PB HA (100%,100%)    total=  140    76    23    40     1
-  PB MA (40%,20%)      total=  140    33    50    55     2
+  Open HA (100%,100%)  total=  140    87     3     6    44
+  Open MA (40%,20%)    total=  140    97     7     9    27
+  PB HA (100%,100%)    total=  140    58    38    41     3
+  PB MA (40%,20%)      total=  140    32    53    54     1
   all conditions       total=  560
   OK: 140 players (70 teams) per condition, as in Figs. 2 and 4
 

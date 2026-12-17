@@ -1,5 +1,5 @@
 panel,panel_title,map_name,walk_speed_player1,cut_speed_player2,walk_speed_player1_pct,cut_speed_player2_pct,marl_score_diff,human_score,human_score_diff
-a,Open Map,baseline_division_of_labor_large,0.1,0.1,10,10,-8.79,2.3285714285714287,-6.2714285714285705
+a,Open Map,baseline_division_of_labor_large,0.1,0.1,10,10,-8.79,2.3142857142857145,-6.2142857142857135
 a,Open Map,baseline_division_of_labor_large,0.2,0.1,20,10,-7.023333333333333,,
 a,Open Map,baseline_division_of_labor_large,0.3,0.1,30,10,-5.706666666666666,,
 a,Open Map,baseline_division_of_labor_large,0.4,0.1,40,10,-4.49,,
@@ -12,7 +12,7 @@ a,Open Map,baseline_division_of_labor_large,1.0,0.1,100,10,-2.756666666666667,,
 a,Open Map,baseline_division_of_labor_large,0.1,0.2,10,20,-7.156666666666666,,
 a,Open Map,baseline_division_of_labor_large,0.2,0.2,20,20,-5.823333333333333,,
 a,Open Map,baseline_division_of_labor_large,0.3,0.2,30,20,-4.673333333333333,,
-a,Open Map,baseline_division_of_labor_large,0.4,0.2,40,20,-3.375,5.314285714285714,-3.2857142857142856
+a,Open Map,baseline_division_of_labor_large,0.4,0.2,40,20,-3.375,5.442857142857143,-3.0857142857142854
 a,Open Map,baseline_division_of_labor_large,0.5,0.2,50,20,-2.956666666666666,,
 a,Open Map,baseline_division_of_labor_large,0.6,0.2,60,20,-2.34,,
 a,Open Map,baseline_division_of_labor_large,0.7,0.2,70,20,-2.423333333333333,,
@@ -35,7 +35,7 @@ a,Open Map,baseline_division_of_labor_large,0.3,0.4,30,40,-3.1566666666666663,,
 a,Open Map,baseline_division_of_labor_large,0.4,0.4,40,40,-2.1066666666666665,,
 a,Open Map,baseline_division_of_labor_large,0.5,0.4,50,40,-2.5566666666666666,,
 a,Open Map,baseline_division_of_labor_large,0.6,0.4,60,40,-1.756666666666666,,
-a,Open Map,baseline_division_of_labor_large,0.7,0.4,70,40,-2.0949999999999998,6.7,-1.8999999999999995
+a,Open Map,baseline_division_of_labor_large,0.7,0.4,70,40,-2.0949999999999998,6.9,-1.6285714285714281
 a,Open Map,baseline_division_of_labor_large,0.8,0.4,80,40,0.3266666666666662,,
 a,Open Map,baseline_division_of_labor_large,0.9,0.4,90,40,-0.5066666666666659,,
 a,Open Map,baseline_division_of_labor_large,1.0,0.4,100,40,-0.706666666666667,,
@@ -90,7 +90,7 @@ a,Open Map,baseline_division_of_labor_large,0.8,0.9,80,90,0.3433333333333337,,
 a,Open Map,baseline_division_of_labor_large,0.9,0.9,90,90,-0.4900000000000002,,
 a,Open Map,baseline_division_of_labor_large,1.0,0.9,100,90,-1.0566666666666666,,
 a,Open Map,baseline_division_of_labor_large,0.1,1.0,10,100,-7.3566666666666665,,
-a,Open Map,baseline_division_of_labor_large,0.2,1.0,20,100,-5.515,4.785714285714286,-3.814285714285714
+a,Open Map,baseline_division_of_labor_large,0.2,1.0,20,100,-5.515,4.8,-3.7285714285714286
 a,Open Map,baseline_division_of_labor_large,0.3,1.0,30,100,-2.873333333333333,,
 a,Open Map,baseline_division_of_labor_large,0.4,1.0,40,100,-1.706666666666667,,
 a,Open Map,baseline_division_of_labor_large,0.5,1.0,50,100,-1.9399999999999995,,
@@ -98,8 +98,8 @@ a,Open Map,baseline_division_of_labor_large,0.6,1.0,60,100,-0.12333333333333307,
 a,Open Map,baseline_division_of_labor_large,0.7,1.0,70,100,-0.22333333333333272,,
 a,Open Map,baseline_division_of_labor_large,0.8,1.0,80,100,0.293333333333333,,
 a,Open Map,baseline_division_of_labor_large,0.9,1.0,90,100,-0.5899999999999999,,
-a,Open Map,baseline_division_of_labor_large,1.0,1.0,100,100,0.0,8.6,0.0
-b,Partially-Blocked Map,encouraged_division_of_labor_large,0.1,0.1,10,10,-5.62,4.614285714285714,-1.3571428571428577
+a,Open Map,baseline_division_of_labor_large,1.0,1.0,100,100,0.0,8.528571428571428,0.0
+b,Partially-Blocked Map,encouraged_division_of_labor_large,0.1,0.1,10,10,-5.62,4.514285714285714,-1.3857142857142861
 b,Partially-Blocked Map,encouraged_division_of_labor_large,0.2,0.1,20,10,-3.728333333333333,,
 b,Partially-Blocked Map,encouraged_division_of_labor_large,0.3,0.1,30,10,-1.5283333333333333,,
 b,Partially-Blocked Map,encouraged_division_of_labor_large,0.4,0.1,40,10,0.18833333333333346,,
@@ -112,7 +112,7 @@ b,Partially-Blocked Map,encouraged_division_of_labor_large,1.0,0.1,100,10,0.3383
 b,Partially-Blocked Map,encouraged_division_of_labor_large,0.1,0.2,10,20,-5.711666666666666,,
 b,Partially-Blocked Map,encouraged_division_of_labor_large,0.2,0.2,20,20,-1.9449999999999998,,
 b,Partially-Blocked Map,encouraged_division_of_labor_large,0.3,0.2,30,20,-0.7283333333333335,,
-b,Partially-Blocked Map,encouraged_division_of_labor_large,0.4,0.2,40,20,1.5350000000000001,6.942857142857143,0.9714285714285715
+b,Partially-Blocked Map,encouraged_division_of_labor_large,0.4,0.2,40,20,1.5350000000000001,6.9714285714285715,1.0714285714285712
 b,Partially-Blocked Map,encouraged_division_of_labor_large,0.5,0.2,50,20,0.8550000000000004,,
 b,Partially-Blocked Map,encouraged_division_of_labor_large,0.6,0.2,60,20,1.3550000000000004,,
 b,Partially-Blocked Map,encouraged_division_of_labor_large,0.7,0.2,70,20,1.121666666666667,,
@@ -135,7 +135,7 @@ b,Partially-Blocked Map,encouraged_division_of_labor_large,0.3,0.4,30,40,-0.4783
 b,Partially-Blocked Map,encouraged_division_of_labor_large,0.4,0.4,40,40,0.9383333333333335,,
 b,Partially-Blocked Map,encouraged_division_of_labor_large,0.5,0.4,50,40,1.1050000000000004,,
 b,Partially-Blocked Map,encouraged_division_of_labor_large,0.6,0.4,60,40,1.8216666666666672,,
-b,Partially-Blocked Map,encouraged_division_of_labor_large,0.7,0.4,70,40,2.6000000000000005,7.6571428571428575,1.685714285714286
+b,Partially-Blocked Map,encouraged_division_of_labor_large,0.7,0.4,70,40,2.6000000000000005,7.4714285714285715,1.5714285714285712
 b,Partially-Blocked Map,encouraged_division_of_labor_large,0.8,0.4,80,40,2.288333333333333,,
 b,Partially-Blocked Map,encouraged_division_of_labor_large,0.9,0.4,90,40,1.505,,
 b,Partially-Blocked Map,encouraged_division_of_labor_large,1.0,0.4,100,40,1.0550000000000006,,
@@ -190,7 +190,7 @@ b,Partially-Blocked Map,encouraged_division_of_labor_large,0.8,0.9,80,90,-1.4283
 b,Partially-Blocked Map,encouraged_division_of_labor_large,0.9,0.9,90,90,-1.6616666666666662,,
 b,Partially-Blocked Map,encouraged_division_of_labor_large,1.0,0.9,100,90,-3.928333333333333,,
 b,Partially-Blocked Map,encouraged_division_of_labor_large,0.1,1.0,10,100,-5.261666666666667,,
-b,Partially-Blocked Map,encouraged_division_of_labor_large,0.2,1.0,20,100,-4.2299999999999995,7.128571428571429,1.1571428571428575
+b,Partially-Blocked Map,encouraged_division_of_labor_large,0.2,1.0,20,100,-4.2299999999999995,7.442857142857143,1.5428571428571427
 b,Partially-Blocked Map,encouraged_division_of_labor_large,0.3,1.0,30,100,-2.6116666666666664,,
 b,Partially-Blocked Map,encouraged_division_of_labor_large,0.4,1.0,40,100,-0.961666666666666,,
 b,Partially-Blocked Map,encouraged_division_of_labor_large,0.5,1.0,50,100,-2.328333333333333,,
@@ -198,4 +198,4 @@ b,Partially-Blocked Map,encouraged_division_of_labor_large,0.6,1.0,60,100,-2.311
 b,Partially-Blocked Map,encouraged_division_of_labor_large,0.7,1.0,70,100,-2.7116666666666664,,
 b,Partially-Blocked Map,encouraged_division_of_labor_large,0.8,1.0,80,100,-2.1449999999999996,,
 b,Partially-Blocked Map,encouraged_division_of_labor_large,0.9,1.0,90,100,-2.578333333333333,,
-b,Partially-Blocked Map,encouraged_division_of_labor_large,1.0,1.0,100,100,0.0,5.9714285714285715,0.0
+b,Partially-Blocked Map,encouraged_division_of_labor_large,1.0,1.0,100,100,0.0,5.9,0.0

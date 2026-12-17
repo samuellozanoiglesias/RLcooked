@@ -21,7 +21,8 @@ The ability pair of a simulation is taken from this folder name (not from config
 Every Training_* and every simulation_* folder is used; the checkpoint folder is
 checkpoint_750 unless another one is requested.
 
-Per-agent counts: deliveries come from the positions files, cuts from the actions file.
+Per-agent counts: deliveries come from the positions files, cuts and the number of actions
+(actions_ai_rl_k, no-op / wait rows excluded; used to detect idle agents) from the actions file.
 The two agents are matched across both files by the number in their id ('ai_rl_1' = '1' =
 1.0), and an agent missing from a file counts as 0, so specialization_index is always defined
 (it is computed from the four columns deliver_ai_rl_k / cut_ai_rl_k written in each record).
@@ -315,8 +316,12 @@ def read_init_period(config_path: Path) -> float:
     return float(m.group(1)) if m else 0.0
 
 
+_NOOP_RE = r"\bno[\s_-]?op\b|\bnoop\b|\bwait\b|\bidle\b|\bstay\b|\bdo[\s_]?nothing\b"
+
+
 def extract_metrics(simulation_path: Path, initialization_period: float | None = None) -> dict | None:
-    """{'total_deliveries', 'deliveries_per_agent', 'cuts_per_agent'} of one simulated game.
+    """{'total_deliveries', 'deliveries_per_agent', 'cuts_per_agent', 'actions_per_agent'}
+    of one simulated game.
     initialization_period None -> read from the simulation's config.txt."""
     if initialization_period is None:
         initialization_period = read_init_period(simulation_path / "config.txt")
@@ -356,18 +361,23 @@ def extract_metrics(simulation_path: Path, initialization_period: float | None =
 
     actions = load_actions(simulation_path)
     cuts_per_agent: dict[str, int] = {}
+    actions_per_agent: dict[str, int] = {}
     if not actions.empty and "action_category_name" in actions.columns:
         actions["agent_id"] = actions["agent_id"].astype(str)
-        cut_mask = actions["action_category_name"].astype(str).str.contains("cut", case=False, na=False)
+        names = actions["action_category_name"].astype(str)
+        cut_mask = names.str.contains("cut", case=False, na=False)
+        real_mask = ~names.str.contains(_NOOP_RE, case=False, na=False, regex=True)
         for agent_id, grp in actions.groupby("agent_id"):
             cuts_per_agent[agent_id] = int(cut_mask[grp.index].sum())
+            actions_per_agent[agent_id] = int(real_mask[grp.index].sum())
 
     # Game score = final score of agent 1 + final score of agent 2
     total = sum(deliveries_per_agent.values())
     return {"total_deliveries": int(total) if float(total).is_integer() else total,
             "score_increments": score_increments,
             "deliveries_per_agent": deliveries_per_agent,
-            "cuts_per_agent": cuts_per_agent}
+            "cuts_per_agent": cuts_per_agent,
+            "actions_per_agent": actions_per_agent}
 
 
 _IGNORED_IDS = {"", "nan", "none", "unknown", "null"}
@@ -394,15 +404,17 @@ def _valid_ids(d: dict) -> list[str]:
 def agent_slots(metrics: dict) -> dict:
     """Per-agent counts in slots 1 / 2 (ai_rl_1, ai_rl_2), matched across the positions file
     (deliveries) and the actions file (cuts) even when the two files write the agent ids
-    differently ('ai_rl_1' vs '1' vs 1.0). Returns {'d1', 'd2', 'c1', 'c2', 'matched'}.
+    differently ('ai_rl_1' vs '1' vs 1.0). Returns {'d1', 'd2', 'c1', 'c2', 'a1', 'a2', 'matched'}
+    (a = number of actions, from the same file as the cuts).
 
     Ids are matched by their number; the two numbers present (e.g. 1, 2 or 0, 1) become slots 1
     and 2 in increasing order. If the two files use different numberings (e.g. 0/1 in one and
     1/2 in the other), each file is ranked on its own. matched = False when the alignment had
     to fall back to that per-file ranking or an id had no number."""
     dels, cuts = metrics.get("deliveries_per_agent", {}), metrics.get("cuts_per_agent", {})
+    acts = metrics.get("actions_per_agent", {})
     d_ids, c_ids = _valid_ids(dels), _valid_ids(cuts)
-    out = {"d1": 0, "d2": 0, "c1": 0, "c2": 0, "matched": True}
+    out = {"d1": 0, "d2": 0, "c1": 0, "c2": 0, "a1": 0, "a2": 0, "matched": True}
 
     def by_number(ids):
         nums = {a: _id_number(a) for a in ids}
@@ -417,6 +429,7 @@ def agent_slots(metrics: dict) -> dict:
                 out[f"d{slot[n]}"] += dels[a]
             for a, n in cn.items():
                 out[f"c{slot[n]}"] += cuts[a]
+                out[f"a{slot[n]}"] += acts.get(a, 0)
             return out
     # fallback: rank the ids of each file separately (numbers if possible, else names)
     out["matched"] = False
@@ -424,6 +437,8 @@ def agent_slots(metrics: dict) -> dict:
         order = sorted(ids, key=lambda a: (nums[a], a) if nums else (0, str(a)))[:2]
         for k, a in enumerate(order):
             out[f"{key}{k + 1}"] = src[a]
+            if key == "c":
+                out[f"a{k + 1}"] = acts.get(a, 0)
     return out
 
 
@@ -468,6 +483,7 @@ def simulation_record(ref: SimRef) -> dict | None:
            "specialization_index": specialization_from_counts(s["d1"], s["d2"], s["c1"], s["c2"]),
            "deliver_ai_rl_1": s["d1"], "cut_ai_rl_1": s["c1"],
            "deliver_ai_rl_2": s["d2"], "cut_ai_rl_2": s["c2"],
+           "actions_ai_rl_1": s["a1"], "actions_ai_rl_2": s["a2"],
            "agent_ids_matched": s["matched"],
            # agents found in each file (2 = both); an agent missing from a file counts as 0
            "n_agents_positions": len(_valid_ids(met["deliveries_per_agent"])),

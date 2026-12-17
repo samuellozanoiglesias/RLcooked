@@ -1,0 +1,56 @@
+====================================================================================================
+FIG. 2 STATISTICS -- conventions of paper_stats.py (higher group first, Welch's t(df) = |t|;
+two-way between-subjects ANOVA ability x map, effect coding, Type III SS, partial eta^2)
+====================================================================================================
+
+SAMPLE SIZES
+
+Humans (unit = team) -- ./figures/human_teams.csv
+  selection: first 70 teams per condition, in the order of the CSV files
+  Open HA:   70 teams (first 70 of 81 available)
+  Open MA:   70 teams (first 70 of 85 available)
+  PB   HA:   70 teams (first 70 of 79 available)
+  PB   MA:   70 teams (first 70 of 99 available)
+  total: 280 teams
+
+MARL simulations (unit = training = one trained agent pair; each with several simulated games)
+  Open HA:   10 trainings,    200 simulated games
+  Open MA:   10 trainings,    200 simulated games
+  PB   HA:   10 trainings,    200 simulated games
+  PB   MA:   10 trainings,    200 simulated games
+
+HUMANS (unit = team)
+  n PB   HA: 70
+  n PB   MA: 70
+  n Open HA: 70
+  n Open MA: 70
+  Game score: Map x Ability ($F(1,276) = 38.00$, $p < .001$, $\eta_p^2 = .12$); map ($F(1,276) = 2.10$, $p = .149$, $\eta_p^2 = .01$); ability ($F(1,276) = 11.23$, $p < .001$, $\eta_p^2 = .04$)
+    Open HA > MA: ($8.60 \pm 0.38$ vs.\ $5.31 \pm 0.25$; Welch's $t(118.8) = 7.15$, $p < .001$)
+    PB   MA > HA: ($6.94 \pm 0.37$ vs.\ $5.97 \pm 0.36$; Welch's $t(137.8) = 1.88$, $p = .062$)
+  Specialization index: Map x Ability ($F(1,276) = 13.84$, $p < .001$, $\eta_p^2 = .05$); map ($F(1,276) = 57.19$, $p < .001$, $\eta_p^2 = .17$); ability ($F(1,276) = 3.97$, $p = .047$, $\eta_p^2 = .01$)
+    Open HA > MA: ($47.9 \pm 4.4\%$ vs.\ $40.5 \pm 4.7\%$; Welch's $t(137.5) = 1.15$, $p = .254$)
+    PB   MA > HA: ($88.7 \pm 3.2\%$ vs.\ $64.3 \pm 4.6\%$; Welch's $t(124.2) = 4.35$, $p < .001$)
+
+MARL SIMULATIONS (unit = training; mean of its simulated games)
+  n PB   HA: 10
+  n PB   MA: 10
+  n Open HA: 10
+  n Open MA: 10
+  Game score: Map x Ability ($F(1,36) = 131.00$, $p < .001$, $\eta_p^2 = .78$); map ($F(1,36) = 51.55$, $p < .001$, $\eta_p^2 = .59$); ability ($F(1,36) = 18.40$, $p < .001$, $\eta_p^2 = .34$)
+    Open HA > MA: ($9.84 \pm 0.16$ vs.\ $6.47 \pm 0.23$; Welch's $t(15.9) = 11.99$, $p < .001$)
+    PB   MA > HA: ($7.38 \pm 0.23$ vs.\ $5.84 \pm 0.23$; Welch's $t(18.0) = 4.74$, $p < .001$)
+  Specialization index: Map x Ability ($F(1,36) = 29.60$, $p < .001$, $\eta_p^2 = .45$); map ($F(1,36) = 72.92$, $p < .001$, $\eta_p^2 = .67$); ability ($F(1,36) = 11.25$, $p = .002$, $\eta_p^2 = .24$)
+    Open HA > MA: ($44.4 \pm 5.6\%$ vs.\ $35.7 \pm 5.7\%$; Welch's $t(18.0) = 1.09$, $p = .289$)
+    PB   MA > HA: ($94.0 \pm 1.4\%$ vs.\ $57.3 \pm 2.0\%$; Welch's $t(16.2) = 14.68$, $p < .001$)
+
+MARL SIMULATIONS (unit = simulated game)
+  n PB   HA: 200
+  n PB   MA: 200
+  n Open HA: 200
+  n Open MA: 200
+  Game score: Map x Ability ($F(1,796) = 340.50$, $p < .001$, $\eta_p^2 = .30$); map ($F(1,796) = 133.98$, $p < .001$, $\eta_p^2 = .14$); ability ($F(1,796) = 47.82$, $p < .001$, $\eta_p^2 = .06$)
+    Open HA > MA: ($9.84 \pm 0.18$ vs.\ $6.46 \pm 0.10$; Welch's $t(305.9) = 16.12$, $p < .001$)
+    PB   MA > HA: ($7.38 \pm 0.11$ vs.\ $5.84 \pm 0.12$; Welch's $t(397.2) = 9.35$, $p < .001$)
+  Specialization index: Map x Ability ($F(1,796) = 165.15$, $p < .001$, $\eta_p^2 = .17$); map ($F(1,796) = 406.76$, $p < .001$, $\eta_p^2 = .34$); ability ($F(1,796) = 62.78$, $p < .001$, $\eta_p^2 = .07$)
+    Open HA > MA: ($44.4 \pm 2.0\%$ vs.\ $35.7 \pm 1.8\%$; Welch's $t(391.0) = 3.26$, $p = .001$)
+    PB   MA > HA: ($94.0 \pm 0.9\%$ vs.\ $57.3 \pm 2.1\%$; Welch's $t(270.4) = 15.88$, $p < .001$)

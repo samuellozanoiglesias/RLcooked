@@ -82,6 +82,14 @@ human star shows the HA human teams, so no separate HA comparisons are made ther
 than 3 pairs the violins, boxes and markers are drawn smaller and the tick labels in a smaller
 font (always on one line, see _xtick_scale).
 
+<output>_si_table.tex: LaTeX rows of the SI table of Welch's t-tests between agents trained from
+scratch (S), pretrained agents (P) and human teams (H) -- S - H, P - S, P - H for game score and
+specialization index, t signed (first-named minus second), uncorrected p. All game-score cells are
+filled (incl. the scratch-vs-human tests at (100%,100%), (70%,40%) and (40%,20%)); specialization-index
+cells only where the SI reports them ('---' otherwise; --si_table_all_cells fills them all).
+The scratch-vs-human game-score tests and the number of conditions in which they are significant are
+also printed and appended to <output>_stats.txt. Needs the per-team human file (Welch's t-tests).
+
 <output>_per_training.csv: one row per training and condition (map x ability pair x source:
 scratch / pretrained / human teams) with the mean game score ('score'), mean specialization
 index ('specialization') and number of games averaged ('n_games'); human rows carry the team
@@ -965,6 +973,74 @@ def pretraining_stats(df: pd.DataFrame, pairs: list[tuple], maps: list[str], hum
     return pd.DataFrame(rows), lines
 
 
+# ---------------------------------------------------------------------------
+# SI table "Welch's t-tests between agents trained from scratch (S), pretrained agents (P) and
+# human teams (H)": LaTeX rows written from the statistics above, so the table is regenerated
+# from the raw data. Every game-score cell is filled; for the specialization index only the
+# cells the SI reports are filled (the others are '---'), unless --si_table_all_cells.
+# ---------------------------------------------------------------------------
+SI_TABLE_PAIRS = [(1.0, 1.0), (0.7, 0.4), (0.4, 0.2), (0.2, 1.0), (0.1, 0.1)]
+SI_TABLE_COMPS = ["scratch_vs_human", "pre_vs_scratch", "pretrained_vs_human"]    # S - H, P - S, P - H
+_LOW_WALK = {("Open", (0.2, 1.0)), ("Open", (0.1, 0.1)), ("PB", (0.2, 1.0)), ("PB", (0.1, 0.1))}
+SI_SPEC_REPORTED = {
+    "scratch_vs_human": _LOW_WALK,
+    "pre_vs_scratch": _LOW_WALK,
+    "pretrained_vs_human": {("Open", (0.1, 0.1)), ("PB", (1.0, 1.0)), ("PB", (0.7, 0.4)),
+                            ("PB", (0.4, 0.2)), ("PB", (0.2, 1.0)), ("PB", (0.1, 0.1))},
+}
+
+
+def _stats_row(st: pd.DataFrame, map_name: str, metric: str, pair):
+    sel = (st["map"] == map_name) & (st["metric"] == metric) & \
+          np.isclose(st["walk"].astype(float), pair[0]) & np.isclose(st["cut"].astype(float), pair[1])
+    return st[sel].iloc[0] if sel.any() else None
+
+
+def _si_cell(row, key: str) -> str:
+    """'$t_signed\\,(df)$, $p$' -- t signed (first-named group minus second), uncorrected p."""
+    if row is None:
+        return "n/a"
+    t, dof, p = (row.get(f"{k}_{key}", np.nan) for k in ("t_signed", "df", "p"))
+    if not np.all(np.isfinite(np.asarray([t, dof, p], float))):
+        return "n/a"
+    p_txt = "$<.001$" if p < 0.001 else f"${ps._nolead(p, 3)}$"
+    return f"${t:.2f}\\,({dof:.1f})$, {p_txt}"
+
+
+def si_table(st: pd.DataFrame, all_cells: bool = False) -> tuple[str, list[str]]:
+    """-> (LaTeX rows of the SI table, report lines on the scratch-vs-human game-score tests)."""
+    rows = []
+    for map_name in ("Open", "PB"):
+        for pair in SI_TABLE_PAIRS:
+            cells = []
+            for metric in ("score", "spec"):
+                row = _stats_row(st, map_name, metric, pair)
+                for key in SI_TABLE_COMPS:
+                    keep = (metric == "score" or all_cells or (map_name, pair) in SI_SPEC_REPORTED[key])
+                    cells.append(_si_cell(row, key) if keep else "---")
+            label = f"{round(pair[0] * 100)}/{round(pair[1] * 100)}"
+            rows.append(f"{map_name} & {label} & " + " & ".join(cells) + r" \\")
+        if map_name == "Open":
+            rows.append(r"\midrule")
+
+    # the scratch-vs-human game-score tests: number significant, for the sentence
+    # "differs significantly from the human score in ... of the ten conditions"
+    lines = ["", "Scratch-trained agents vs humans, game score (Welch, uncorrected p):"]
+    n_sig = {"scratch_vs_human": 0, "pretrained_vs_human": 0}
+    for map_name in ("Open", "PB"):
+        for pair in SI_TABLE_PAIRS:
+            row = _stats_row(st, map_name, "score", pair)
+            lines.append(f"  {map_name:<4} ({round(pair[0] * 100)}%, {round(pair[1] * 100)}%): "
+                         f"S - H {_si_cell(row, 'scratch_vs_human')}")
+            for key in n_sig:
+                if row is not None and np.isfinite(row.get(f"p_{key}", np.nan)) and row[f"p_{key}"] < 0.05:
+                    n_sig[key] += 1
+    lines.append(f"  -> score differs significantly (p < .05) from humans in {n_sig['scratch_vs_human']} of 10 "
+                 f"conditions for scratch-trained agents and {n_sig['pretrained_vs_human']} of 10 for "
+                 f"pretrained agents")
+    return "\n".join(rows), lines
+
+
 def print_stats(lines: list[str], human_mode: str, unit: str) -> list[str]:
     header = ["=" * 100,
               "PRETRAINING STATISTICS -- conventions of paper_stats.py (higher group first, Welch's t(df) = |t|)",
@@ -1214,6 +1290,9 @@ def main():
                    help="Per-team human data from human_data_processing.py (default: "
                         "./figures/human_teams.csv)")
     p.add_argument("--no_humans", action="store_true", help="Do not draw human stars")
+    p.add_argument("--si_table_all_cells", action="store_true",
+                   help="<output>_si_table.tex: fill every specialization-index cell too (default: only "
+                        "the cells reported in the SI, the others '---')")
     p.add_argument("--pretrained_source", default="simulations", choices=["simulations", "values", "real"],
                    help="'simulations' (default): simulated games of the pretrained agents under "
                         ".../simulations/<init_type>/<pretrained_sim_subfolder>/map_*/...; "
@@ -1305,6 +1384,13 @@ def main():
     txt_lines = print_stats(lines, human_mode, stats_unit_txt)
     st_path = out_pdf.with_name(out_pdf.stem + "_stats.csv")
     st.to_csv(st_path, index=False)
+    if human_mode == "teams":
+        tex_rows, si_lines = si_table(st, args.si_table_all_cells)
+        print("\n".join(si_lines))
+        txt_lines += si_lines
+        si_path = out_pdf.with_name(out_pdf.stem + "_si_table.tex")
+        si_path.write_text(tex_rows + "\n", encoding="utf-8")
+        print(f"SI table rows (scratch / pretrained / humans) -> {si_path}")
     st_path.with_suffix(".txt").write_text("\n".join(txt_lines) + "\n", encoding="utf-8")
     print(f"\nStatistics saved -> {st_path} (+ .txt)")
 

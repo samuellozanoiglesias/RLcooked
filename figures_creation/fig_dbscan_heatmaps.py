@@ -62,7 +62,7 @@ ROW_ORDER = ('human', 'rl')
 
 # DBSCAN parameter pair selected for each data set (marked with a star)
 SELECTED_PARAMS = {                          # (minimum cluster size, epsilon)
-    'human': (75, 8.5),
+    'human': (70, 8.0),
     'rl':    (70, 9.0),
 }
 

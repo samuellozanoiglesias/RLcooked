@@ -2,7 +2,7 @@
 """
 Cover-letter figure (simplified Fig. 1).
 
-    Human experiments  --reveal-->  The weaker team can win  <--explain--  RL simulations + theory
+    Human experiments  --reveal-->  Weaker teams can outperform stronger ones  <--explain--  RL simulations + theory
 
 Drawn at its final printed size (FIG_W x FIG_H inches): include it in LaTeX with
 \\includegraphics[width=\\linewidth]{fig_cover_letter.pdf}  (letter text width = 6.75 in),
@@ -58,13 +58,18 @@ LANDSCAPE_GREYS = ('#4a4a4a', '#f7f7f7')
 CONTOUR_EDGE = '#2b2b2b'
 
 # human data, main experiment (paper Fig. 2c): mean game score (HA, MA)
-SCORES = {'open': (8.6, 5.1), 'pb': (5.8, 6.9)}
+SCORES = {'open': (8.53, 5.44), 'pb': (5.9, 6.97)}
 
 # ---------------------------------------------------------------- layout ----
 GAP = 0.50                                      # inches between panels (arrows live here)
-PW = (FIG_W - 2 * GAP) / 3                      # panel width
-COLS = {k: (i * (PW + GAP), i * (PW + GAP) + PW) for i, k in enumerate('abc')}
-TITLE_Y = FIG_H - 0.22
+PW = (FIG_W - 2 * GAP) / 3                      # mean panel width
+EXTRA_B = 0.16                                  # extra width of the central panel (legend)
+WIDTHS = {'a': PW - EXTRA_B / 2, 'b': PW + EXTRA_B, 'c': PW - EXTRA_B / 2}
+COLS, _x = {}, 0.0
+for _k in 'abc':
+    COLS[_k] = (_x, _x + WIDTHS[_k])
+    _x += WIDTHS[_k] + GAP
+TITLE_TOP = FIG_H - 0.12                        # top of the panel titles
 ARROW_Y = 1.18
 
 
@@ -85,8 +90,9 @@ def panel(fig, key, title):
                                   boxstyle='round,pad=0,rounding_size=0.02',
                                   mutation_aspect=FIG_W / FIG_H,
                                   facecolor=PANEL_BG, edgecolor='none', zorder=0))
-    text_in(fig, 0.5 * (L + R), TITLE_Y, rf'\textbf{{{title}}}', ha='center', va='center',
-            fontsize=FS_TITLE)
+    lines = title if isinstance(title, (list, tuple)) else [title]
+    text_in(fig, 0.5 * (L + R), TITLE_TOP, multiline([rf'\textbf{{{t}}}' for t in lines]),
+            ha='center', va='top', fontsize=FS_TITLE)
 
 
 def flow_arrow(fig, x_from, x_to, label):
@@ -167,19 +173,19 @@ def panel_humans(fig):
 
 
 def panel_result(fig):
-    panel(fig, 'b', 'The weaker team can win')
+    panel(fig, 'b', ['Weaker teams can', 'outperform stronger ones'])
     L, R = COLS['b']
 
     # legend: two rows, left aligned, under the title
-    for k, (col, lab) in enumerate([(HA_RED, 'Uniformly strong team'),
-                                    (MA_BLUE, 'Weaker, complementary team')]):
-        y = 2.02 - 0.20 * k
-        x = L + 0.12
+    for k, (col, lab) in enumerate([(HA_RED, 'Teammates at full ability'),
+                                    (MA_BLUE, 'Teammates with reduced abilities')]):
+        y = 1.80 - 0.19 * k
+        x = L + 0.10
         fig.add_artist(Rectangle((x / FIG_W, (y - 0.055) / FIG_H), 0.11 / FIG_W, 0.11 / FIG_H,
                                  transform=fig.transFigure, facecolor=col, edgecolor='none'))
         text_in(fig, x + 0.16, y, lab, ha='left', va='center', fontsize=FS_TEXT)
 
-    ax = ax_in(fig, L + 0.34, 0.50, R - L - 0.44, 1.00)
+    ax = ax_in(fig, L + 0.34, 0.50, R - L - 0.44, 0.92)
     w, gap, pos = 0.36, 0.03, (0.0, 1.15)
     for x, key in zip(pos, ['open', 'pb']):
         ha, ma = SCORES[key]

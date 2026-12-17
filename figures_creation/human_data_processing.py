@@ -10,14 +10,32 @@ only read its outputs:
 
 Steps
   1. Read the human batches (zips / CSVs / folders) in the canonical batch order.
-  2. Select the analysed teams: the first --n_teams (70) games of each ability pair x map, in the
-     order of the CSV files (no re-ordering), restricted to the game version
+  2. Select the analysed teams: the first --n_teams (70) games of each ability pair x map, sorted
+     by game_start_time (ties / missing times keep the CSV order), restricted to the game version
      '_ability_hints_large_map_with_collision' on baseline_division_of_labor_large (Open) and
      encouraged_division_of_labor_large (PB).
-     With --selected_games, the game_ids of an existing <prefix>_selected_games.csv are used
-     instead (same teams, same order), so the demographics can be computed for exactly the
-     teams of a previous run.
-  3. Per team (TEST phase only): deliveries and cuts per player, game score, specialization index
+     With --all_teams, EVERY available game of each ability pair x map is used instead (the number
+     of teams then differs between conditions; default prefix 'human_all' so the 70-team files
+     are not overwritten).
+     With --exclude_idle, games in which a player is idle are skipped BEFORE ranking, so the first
+     70 NON-idle games are taken (an idle game is replaced by the next one by start time; default
+     prefix 'human_noidle', or 'human_all_noidle' together with --all_teams).
+     With --selected_games, the game_ids of a CSV (one column per condition, e.g. an earlier
+     <prefix>_selected_games.csv or Rachael's list) are used for the conditions it contains.
+     With --selected_games_only false (default), every condition NOT in the file is filled by the
+     normal selection above (first 70, or --all_teams / --exclude_idle if given); with
+     --selected_games_only true, only the games of the file are used.
+  3. Per team (TEST phase only, or every phase with --phase all): deliveries, cuts and number of
+     logged actions per player. Deliveries follow --delivery_def:
+         deliver_action (default)  rows with action == 'deliver'
+         deliver_long              rows whose action_long contains 'deliver'
+         score_change              sum of the positive player_score_change values
+         final_score               last player_score of the player (by tick)
+     All of them are written to <prefix>_teams.csv (score_<method>, plus score_overall_final =
+     last overall_score of the team) and compared in the report, so you can see whether the choice
+     matters. Non-default choices are added to the prefix (e.g. human_score_change_teams.csv).
+     Also per player: number of logged actions (n_actions_1 / n_actions_2, used to detect idle
+     players); per team: game score, specialization index
          S = 100 * | (D1 - D2)/(D1 + D2) + (C2 - C1)/(C1 + C2) | / 2   (0 if no delivery or no cut)
   4. Per participant (one row per player seat of a selected team): age, sex, ethnicity
      (simplified), country of birth, country of residence, nationality, read from every CSV that
@@ -29,7 +47,11 @@ Steps
 Outputs (in --output_dir, file names start with --prefix, default 'human'):
   <prefix>_teams.csv            one row per selected team -- the human input of
                                 fig_sm_ability_pairs_humans_rl.py, fig_sm_marl_ablation.py and
-                                fig4_human_vs_rl_gridmap.py (same columns as before)
+                                fig4_human_vs_rl_gridmap.py (same columns as before, plus
+                                n_actions_1/2, n_available = games available in the condition,
+                                selection = 'first 70' | 'all' | 'selected_games', with
+                                ' non-idle' appended under --exclude_idle; rank_available = rank
+                                among all available games, n_available_nonidle)
   <prefix>_selected_games.csv   one column per condition with the selected game_ids (row = team 1..70)
   <prefix>_participants.csv     one row per participant (player seat) with condition and demographics
                                 (no Prolific IDs unless --keep_prolific_ids)
@@ -39,8 +61,17 @@ Outputs (in --output_dir, file names start with --prefix, default 'human'):
 
 Usage
     python3 human_data_processing.py --human_data ./data/human_data/ --output_dir ./figures
+    # every available game per condition (-> ./figures/human_all_teams.csv, ...):
+    python3 human_data_processing.py --human_data ./data/human_data/ --all_teams
+    # first 70 NON-idle games per condition (-> ./figures/human_noidle_teams.csv, ...):
+    python3 human_data_processing.py --human_data ./data/human_data/ --exclude_idle
     # same teams as an earlier run:
     python3 human_data_processing.py --human_data ./data/human_data/ --selected_games ./figures/human_selected_games.csv
+    # Rachael's 280 games for the 4 main conditions + first 70 for every other condition:
+    python3 human_data_processing.py --human_data ./data/human_data/ --selected_games ./figures/rachael_cogsci_selected_games.csv
+    # only Rachael's games:
+    python3 human_data_processing.py --human_data ./data/human_data/ --selected_games ./figures/rachael_cogsci_selected_games.csv \
+        --selected_games_only true
 
 Author: Samuel Lozano
 """
@@ -94,7 +125,18 @@ def round_of(p):
 _COND_RE = re.compile(r"\[p\((\d+), (\d+)\)_cs\(([\d.]+)\)_ws\(([\d.]+)\)\]_"
                       r"\[p\((\d+), (\d+)\)_cs\(([\d.]+)\)_ws\(([\d.]+)\)\](.*)$")
 _USECOLS = ["game_id", "player_id", "prolific_id", "phase", "action", "action_long",
-            "map_name", "condition", "game_start_time"]
+            "map_name", "condition", "game_start_time",
+            "tick", "player_score", "player_score_change", "overall_score"]   # score columns: optional
+
+# How the deliveries of a player are obtained (--delivery_def). All of them are computed and written
+# to <prefix>_teams.csv (score_<method> = team total) so they can be compared; the chosen one gives
+# D1 / D2, total_deliveries and the specialization index.
+DELIVERY_DEFS = {
+    "deliver_action": "rows with action == 'deliver' (one row per delivery event)",
+    "deliver_long":   "rows whose action_long contains 'deliver' (e.g. 'deliver tomato_salad')",
+    "score_change":   "sum of the positive player_score_change values (points actually scored)",
+    "final_score":    "last player_score of the player in the phase (ordered by tick)",
+}
 
 HUMAN_BATCH_ORDER = [
     "combined_actions_with_demographics",
@@ -200,6 +242,30 @@ def specialization_from_counts(D1, D2, C1, C2, undefined="zero"):
     return abs((D1 - D2) / (D1 + D2) + (C2 - C1) / (C1 + C2)) * 100 / 2
 
 
+# ---------------------------------------------------------------------------
+# idle players (shared with fig2_human_marl_comparison.py, which also applies it to MARL games)
+# ---------------------------------------------------------------------------
+IDLE_DEFINITIONS = ("any_action", "productive")
+
+
+def idle_mask(df: pd.DataFrame, action_cols, del_cols, cut_cols, definition="any_action",
+              min_actions=1) -> pd.Series:
+    """True for every game in which AT LEAST ONE of the two players is idle.
+
+    definition = 'any_action' : a player is idle if they logged fewer than min_actions actions
+                                (test phase for humans, actions file for MARL agents);
+                 'productive' : a player is idle if cuts + deliveries < min_actions
+                                (they never cut nor delivered anything).
+    A player missing from the data (e.g. a team with one recorded player) counts as idle."""
+    cols = list(action_cols) if definition == "any_action" else list(del_cols) + list(cut_cols)
+    missing = [c for c in cols if c not in df.columns]
+    if missing:
+        raise KeyError(f"idle_mask({definition!r}): missing columns {missing}")
+    num = df[cols].apply(pd.to_numeric, errors="coerce").fillna(0).to_numpy(float)
+    per_player = num if definition == "any_action" else num[:, :2] + num[:, 2:]
+    return pd.Series((per_player < min_actions).any(axis=1), index=df.index)
+
+
 # ===========================================================================
 # 2. TEAM SELECTION AND PER-TEAM METRICS
 # ===========================================================================
@@ -221,8 +287,17 @@ def read_selected_games(path: Path) -> dict:
 
 
 def load_human_teams(paths, n_teams=70, cut_def="start_cutting", spec_undefined="zero",
-                     preselected=None, audit=None):
-    """Return (teams, seats): one row per selected team, one row per player seat."""
+                     preselected=None, audit=None, exclude_idle=None, delivery_def="deliver_action",
+                     phase="test", selected_only=True):
+    """Return (teams, seats): one row per selected team, one row per player seat.
+    n_teams = None -> every available game of each ability pair x map.
+    exclude_idle = (definition, min_actions) -> games with an idle player (idle_mask) are skipped
+    BEFORE ranking, so the first n_teams NON-idle games of each condition are selected (an idle
+    game is replaced by the next game by game_start_time).
+    preselected ({game_id: (pair, map, rank)}): the conditions with game_ids in it take exactly those
+    games; with selected_only=False every OTHER condition is filled by the normal selection
+    (first n_teams / all, with exclude_idle if given), with selected_only=True they are left empty.
+    delivery_def: key of DELIVERY_DEFS. phase: 'test' (rows with phase == 'test') or 'all'."""
     audit = audit if audit is not None else []
     frames, seen, file_rows = [], set(), []
     for label, fh in _iter_action_sources(paths):
@@ -246,7 +321,19 @@ def load_human_teams(paths, n_teams=70, cut_def="start_cutting", spec_undefined=
 
     g0 = raw.groupby("game_id", sort=False).agg(condition=("condition", "first"), map_name=("map_name", "first"),
                                                 start=("game_start_time", "first"), source=("source", "first"))
+    # rank games by game_start_time (chronological); ties / unparseable times keep the CSV order
+    g0["csv_order"] = np.arange(len(g0))
+    g0["_start_dt"] = pd.to_datetime(g0["start"], errors="coerce", utc=True)
+    g0["start_empty"] = g0["start"].isna() | g0["start"].astype(str).str.strip().isin(["", "nan", "NaT", "None"])
+    g0["start_bad"] = ~g0["start_empty"] & g0["_start_dt"].isna()      # filled but not a readable time
+    g0["has_start"] = g0["_start_dt"].notna()
+    n_empty, n_bad = int(g0["start_empty"].sum()), int(g0["start_bad"].sum())
+    if n_empty or n_bad:
+        audit.append(f"[WARN] game_start_time: {n_empty} game(s) empty, {n_bad} filled but unparseable "
+                     "(all games read); they are placed after all timed games (in CSV order)")
+    g0 = g0.sort_values(["_start_dt", "csv_order"], kind="stable", na_position="last")
     g0["order"] = np.arange(len(g0))
+    g0 = g0.drop(columns="_start_dt")
     parsed = g0["condition"].map(parse_condition)
     g0["suffix"] = parsed.map(lambda x: x[1])
     g0["map"] = g0["map_name"].map(MAP_NAMES)
@@ -257,44 +344,126 @@ def load_human_teams(paths, n_teams=70, cut_def="start_cutting", spec_undefined=
     for (cond, mp, used), n in g0.assign(used=ok).groupby(["condition", "map_name", "used"]).size().items():
         audit.append(f"  {'[USED]' if used else '      '} {n:>4}  {mp:<36} {cond}")
 
-    sel = g0[ok].copy()
-    sel["rank"] = sel.groupby(["pair_key", "map"]).cumcount()
-    if preselected is None:
-        kept = sel[sel["rank"] < n_teams]
-        how = f"first {n_teams} teams per ability pair x map, in the order of the CSV files (no re-ordering)"
-    else:
-        missing = sorted(set(preselected) - set(g0.index))
-        if missing:
-            audit.append(f"\n[WARN] {len(missing)} game_id(s) of --selected_games not found in the data: "
-                         + ", ".join(missing[:20]) + (" ..." if len(missing) > 20 else ""))
-        kept = g0.loc[[g for g in preselected if g in g0.index]].copy()
-        bad = [g for g in kept.index
-               if (kept.at[g, "pair_key"], kept.at[g, "map"]) != preselected[g][:2]]
-        if bad:
-            audit.append(f"[WARN] {len(bad)} game_id(s) whose condition in the data differs from "
-                         f"--selected_games: {', '.join(bad[:20])}")
-        kept["rank"] = [preselected[g][2] - 1 for g in kept.index]
-        kept["pair_key"] = [preselected[g][0] for g in kept.index]
-        kept["map"] = [preselected[g][1] for g in kept.index]
-        how = "game_ids of --selected_games (same teams and order as the earlier run)"
-
-    raw = raw[raw["game_id"].isin(kept.index)]
+    # per-player test-phase counts of EVERY game (needed before the selection by the idle filter)
     players = raw.groupby("game_id")["player_id"].unique()
     pid_of = raw.groupby(["game_id", "player_id"])["prolific_id"].first()
-    test = raw[raw["phase"] == "test"]
+    if phase == "test" and "phase" in raw.columns and raw["phase"].notna().any():
+        test = raw[raw["phase"] == "test"]
+    else:
+        if phase == "test":
+            audit.append("\n[WARN] no 'phase' column: every row is counted (as with --phase all)")
+        test = raw
+    if "tick" in test.columns:
+        test = test.assign(_tick=pd.to_numeric(test["tick"], errors="coerce")) \
+                   .sort_values(["game_id", "_tick"], kind="stable")
     if cut_def == "start_cutting":
         test = test.assign(_cut=test["action"].eq("start cutting"))
     else:
         test = test.assign(_cut=test["action_long"].astype(str).str.contains("cut", case=False))
-    test = test.assign(_del=test["action"].eq("deliver"))
-    cnt = test.groupby(["game_id", "player_id"])[["_del", "_cut"]].sum()
-    no_test = sorted(set(kept.index) - set(test["game_id"].unique()))
+    keys = ["game_id", "player_id"]
+    per_player = {
+        "deliver_action": test["action"].eq("deliver").groupby([test[k] for k in keys]).sum(),
+        "deliver_long": test["action_long"].astype(str).str.contains("deliver", case=False)
+                            .groupby([test[k] for k in keys]).sum(),
+    }
+    if "player_score_change" in test.columns and test["player_score_change"].notna().any():
+        chg = pd.to_numeric(test["player_score_change"], errors="coerce").clip(lower=0).fillna(0)
+        per_player["score_change"] = chg.groupby([test[k] for k in keys]).sum()
+    if "player_score" in test.columns and test["player_score"].notna().any():
+        ps = pd.to_numeric(test["player_score"], errors="coerce")
+        per_player["final_score"] = ps.groupby([test[k] for k in keys]).last().fillna(0)
+    overall_final = (pd.to_numeric(test["overall_score"], errors="coerce").groupby(test["game_id"]).last()
+                     if "overall_score" in test.columns and test["overall_score"].notna().any() else None)
+    if delivery_def not in per_player:
+        raise SystemExit(f"--delivery_def {delivery_def}: the column it needs is not in the human data "
+                         f"(available here: {', '.join(per_player)})")
+    del_cnt = per_player[delivery_def]
+    cnt = test.groupby(keys)[["_cut"]].sum()
+    n_act = test.groupby(keys).size()                             # every logged action of the phase
+
+    def _num(v):
+        v = float(v)
+        return int(v) if v.is_integer() else v
+    test_games = set(test["game_id"].unique())
+
+    def counts(gid):
+        pl = sorted(players[gid])
+        D = [_num(del_cnt.get((gid, p), 0)) for p in pl] + [0, 0]
+        C = [int(cnt["_cut"].get((gid, p), 0)) for p in pl] + [0, 0]
+        A = [int(n_act.get((gid, p), 0)) for p in pl] + [0, 0]
+        return pl, D, C, A
+
+    sel = g0[ok].copy()
+    sel["rank_available"] = sel.groupby(["pair_key", "map"]).cumcount()
+    avail = sel.groupby(["pair_key", "map"]).size()
+    c4 = pd.DataFrame([dict(zip(["D1", "D2", "C1", "C2", "n_actions_1", "n_actions_2"],
+                                (lambda c: c[1][:2] + c[2][:2] + c[3][:2])(counts(g))))
+                       for g in sel.index], index=sel.index)
+    sel["idle"] = False
+    if exclude_idle is not None:
+        idef, imin = exclude_idle
+        sel["idle"] = idle_mask(c4, ["n_actions_1", "n_actions_2"], ["D1", "D2"], ["C1", "C2"], idef, imin)
+        pool = sel[~sel["idle"]].copy()
+        idle_txt = (f"; games with a player with < {imin} "
+                    + ("logged test-phase actions" if idef == "any_action" else "cuts + deliveries")
+                    + " are skipped (replaced by the next game)")
+        tag = " non-idle"
+    else:
+        pool, idle_txt, tag = sel, "", ""
+    pool["rank"] = pool.groupby(["pair_key", "map"]).cumcount()
+    avail_ok = pool.groupby(["pair_key", "map"]).size()
+    # normal selection (used for every condition without preselected games)
+    if n_teams is None:
+        kept_norm = pool.copy()
+        sel_norm = "all" + tag
+        how_norm = f"ALL available{tag} teams (--all_teams), sorted by game_start_time{idle_txt}"
+    else:
+        kept_norm = pool[pool["rank"] < n_teams].copy()
+        sel_norm = f"first {n_teams}{tag}"
+        how_norm = f"first {n_teams}{tag} teams, sorted by game_start_time{idle_txt}"
+    kept_norm["_sel"] = sel_norm
+    covered = set()                      # (pair, map) conditions taken from --selected_games
+    if preselected is None:
+        kept = kept_norm
+        selection = sel_norm
+        how = how_norm.replace(" teams", " teams per ability pair x map", 1)
+    else:
+        selection = "selected_games"
+        missing = sorted(set(preselected) - set(g0.index))
+        if missing:
+            audit.append(f"\n[WARN] {len(missing)} game_id(s) of --selected_games not found in the data: "
+                         + ", ".join(missing[:20]) + (" ..." if len(missing) > 20 else ""))
+        kept_pre = g0.loc[[g for g in preselected if g in g0.index]].copy()
+        bad = [g for g in kept_pre.index
+               if (kept_pre.at[g, "pair_key"], kept_pre.at[g, "map"]) != preselected[g][:2]]
+        if bad:
+            audit.append(f"[WARN] {len(bad)} game_id(s) whose condition in the data differs from "
+                         f"--selected_games: {', '.join(bad[:20])}")
+        kept_pre["rank"] = [preselected[g][2] - 1 for g in kept_pre.index]
+        kept_pre["rank_available"] = sel["rank_available"].reindex(kept_pre.index)
+        kept_pre["pair_key"] = [preselected[g][0] for g in kept_pre.index]
+        kept_pre["map"] = [preselected[g][1] for g in kept_pre.index]
+        kept_pre["_sel"] = "selected_games"
+        covered = {v[:2] for v in preselected.values()}
+        if selected_only:
+            kept = kept_pre
+            how = ("game_ids of --selected_games only (--selected_games_only true); "
+                   "conditions not in the file are left empty")
+        else:
+            fill = kept_norm[[(pk, mp) not in covered
+                              for pk, mp in zip(kept_norm["pair_key"], kept_norm["map"])]]
+            kept = pd.concat([kept_pre, fill])
+            how = ("game_ids of --selected_games for the conditions in the file; every other condition: "
+                   + how_norm + " (--selected_games_only false)")
+        if exclude_idle is not None:
+            audit.append("\n[NOTE] --exclude_idle only applies to the conditions NOT taken from "
+                         "--selected_games (those teams are fixed)")
+
+    no_test = sorted(set(kept.index) - test_games)
 
     rows, seats = [], []
     for gid, r in kept.iterrows():
-        pl = sorted(players[gid])
-        D = [int(cnt["_del"].get((gid, p), 0)) for p in pl] + [0, 0]
-        C = [int(cnt["_cut"].get((gid, p), 0)) for p in pl] + [0, 0]
+        pl, D, C, A = counts(gid)
         p_key = r["pair_key"]
         rows.append({
             "game_id": gid, "walk": p_key[0], "cut": p_key[1], "map": r["map"],
@@ -305,6 +474,17 @@ def load_human_teams(paths, n_teams=70, cut_def="start_cutting", spec_undefined=
             "D1": D[0], "D2": D[1], "C1": C[0], "C2": C[1],
             "specialization_index": specialization_from_counts(D[0], D[1], C[0], C[1], spec_undefined),
             "spec_undefined": (D[0] + D[1] == 0) or (C[0] + C[1] == 0),
+            "n_actions_1": A[0], "n_actions_2": A[1],
+            "delivery_def": delivery_def, "phase_counted": phase,
+            **{f"score_{m}": _num(sum(v.get((gid, p), 0) for p in pl)) for m, v in per_player.items()},
+            "score_overall_final": (_num(overall_final.get(gid, np.nan))
+                                    if overall_final is not None and pd.notna(overall_final.get(gid, np.nan))
+                                    else np.nan),
+            "n_available": int(avail.get((p_key, r["map"]), 0)),
+            "n_available_nonidle": (int(avail_ok.get((p_key, r["map"]), 0))
+                                    if r["_sel"] != "selected_games" and tag else np.nan),
+            "rank_available": (int(r["rank_available"]) + 1 if pd.notna(r.get("rank_available")) else np.nan),
+            "selection": r["_sel"],
         })
         for k, p in enumerate(pl, start=1):
             seats.append({"game_id": gid, "player_id": str(p), "seat": k,
@@ -315,25 +495,104 @@ def load_human_teams(paths, n_teams=70, cut_def="start_cutting", spec_undefined=
     seats = pd.DataFrame(seats)
     order = dict(zip(teams["game_id"], teams["order"]))
     seats = (seats.assign(_o=seats["game_id"].map(order)).sort_values(["_o", "seat"])
-                  .drop(columns="_o").reset_index(drop=True))          # same (CSV) order as teams
+                  .drop(columns="_o").reset_index(drop=True))          # same (start-time) order as teams
 
-    audit.append(f"\nTest phase only: deliveries and cuts are counted in phase == 'test'; "
-                 f"selected games without any test-phase row: {len(no_test)}"
+    audit.append(f"\nDeliveries: --delivery_def {delivery_def} = {DELIVERY_DEFS[delivery_def]}")
+    audit.append(f"Phase counted: {phase}")
+    audit.append(f"Deliveries and cuts are counted in "
+                 f"{'phase == test' if phase == 'test' else 'every phase'}; "
+                 f"selected games without any counted row: {len(no_test)}"
                  + (f" -> {', '.join(map(str, no_test))}" if no_test else ""))
     audit.append(f"\nSelection: {how}:")
-    avail = sel.groupby(["pair_key", "map"]).size()
+    audit.append("  (game_start_time line: 'used with time' = selected games whose game_start_time is filled and "
+                 "readable; 'candidates' = games considered for the condition before ranking (analysed version"
+                 + (", non-idle" if tag else "") + "); 'empty left out' = candidates with an empty "
+                 "game_start_time that are NOT selected because they are ranked after the timed games)")
+    tot = dict(used=0, used_ok=0, cand=0, cand_empty=0, empty_out=0, cand_bad=0, bad_out=0)
+
+    def start_stats(p, mp, sub, is_pre):
+        cand = (sel if is_pre else pool)
+        cand = cand[(cand["pair_key"] == p) & (cand["map"] == mp)]
+        out = ~cand.index.isin(sub.index)
+        return dict(used=len(sub), used_ok=int(g0.loc[sub.index, "has_start"].sum()),
+                    cand=len(cand), cand_empty=int(cand["start_empty"].sum()),
+                    empty_out=int((cand["start_empty"] & out).sum()),
+                    cand_bad=int(cand["start_bad"].sum()), bad_out=int((cand["start_bad"] & out).sum()))
+
     for p in PAIRS:
         for mp in MAPS:
             sub = kept[(kept["pair_key"] == p) & (kept["map"] == mp)]
             k = len(sub)
-            flag = "" if k == n_teams else f"   <-- {k} teams (expected {n_teams})"
+            is_pre = (p, mp) in covered
+            src = ("[selected_games] " if is_pre else
+                   (f"[{sel_norm}] " if preselected is not None and k else ""))
+            flag = ("" if n_teams is None or is_pre or k == n_teams or (preselected is not None and selected_only)
+                    else f"   <-- {k} teams (expected {n_teams})")
             span = f"{str(sub['start'].min())[:10]} .. {str(sub['start'].max())[:10]}" if k else ""
+            idle_part = ""
+            if tag and not is_pre:
+                cond = sel[(sel["pair_key"] == p) & (sel["map"] == mp)]
+                last = sub["rank_available"].max() if k else -1
+                skipped = int((cond["idle"] & (cond["rank_available"] <= last)).sum())
+                idle_part = (f"non-idle={int(avail_ok.get((p, mp), 0)):>4}  "
+                             f"idle skipped={skipped:>3}  ")
             audit.append(f"  {pair_label(p):<12} {mp:<4}  available={int(avail.get((p, mp), 0)):>4}  "
-                         f"used={k:>3}  dates {span}{flag}")
+                         f"{idle_part}used={k:>3}  {src}dates {span}{flag}")
+            # game_start_time coverage: selected games, and candidates left out for an empty time
+            st = start_stats(p, mp, sub, is_pre)
+            audit.append(f"        game_start_time: used with time={st['used_ok']:>3}/{k:<3}"
+                         f"  candidates={st['cand']:>4}  candidates empty={st['cand_empty']:>3}"
+                         f"  empty left out={st['empty_out']:>3}"
+                         + (f"  unparseable={st['cand_bad']} (left out {st['bad_out']})" if st['cand_bad'] else ""))
+            for key in tot:
+                tot[key] += st[key]
             if k:
                 audit.append("        from: " + ", ".join(f"{s}={n}" for s, n in
                                                          sub.groupby("source", sort=False).size().items()))
+    audit.append(f"  TOTAL game_start_time: selected with time={tot['used_ok']}/{tot['used']} "
+                 f"(without={tot['used'] - tot['used_ok']}); candidates={tot['cand']}, "
+                 f"empty={tot['cand_empty']}, empty left out={tot['empty_out']}"
+                 + (f"; unparseable={tot['cand_bad']} (left out {tot['bad_out']})" if tot['cand_bad'] else ""))
     return teams, seats
+
+
+def delivery_comparison(teams: pd.DataFrame, chosen: str) -> list[str]:
+    """Report block: mean game score per condition under every delivery definition, and the number
+    of teams whose score differs from the chosen one."""
+    cols = [c for c in teams.columns if c.startswith("score_")]
+    out = ["\nGame score under every delivery definition (team mean; [n] = teams whose score differs from "
+           f"the chosen one, {chosen}):"]
+    if not cols:
+        return out + ["  (no score columns)"]
+    names = [c[len("score_"):] for c in cols]
+    out.append(f"  {'condition':<18}" + "".join(f"{n:>24}" for n in names))
+    ref = teams[f"score_{chosen}"]
+    for (w, c, mp), g in teams.groupby(["walk", "cut", "map"]):
+        cells = []
+        for col in cols:
+            v = pd.to_numeric(g[col], errors="coerce")
+            if v.notna().sum() == 0:
+                cells.append(f"{'n/a':>24}")
+                continue
+            ndiff = int((v.notna() & (v != ref[g.index])).sum())
+            cells.append(f"{f'{v.mean():.2f} [{ndiff}]':>24}")
+        out.append(f"  {pair_label((w, c)) + ' ' + mp:<18}" + "".join(cells))
+    n_any = int(sum(((pd.to_numeric(teams[c], errors="coerce") != ref) &
+                     teams[c].notna()).sum() for c in cols))
+    out.append("  -> all definitions agree for every team" if n_any == 0 else
+               "  -> the definitions DISAGREE for some teams: check them before choosing (see the "
+               "score_* columns of the teams file)")
+    return out
+
+
+def _str2bool(v) -> bool:
+    if isinstance(v, bool):
+        return v
+    if str(v).strip().lower() in ("true", "t", "yes", "y", "1"):
+        return True
+    if str(v).strip().lower() in ("false", "f", "no", "n", "0"):
+        return False
+    raise argparse.ArgumentTypeError(f"expected true or false, got {v!r}")
 
 
 def write_selected_games(teams: pd.DataFrame, path: Path) -> str:
@@ -544,20 +803,50 @@ def main():
     ap.add_argument("--keep_file_order", action="store_true",
                     help="Read the files in the order given instead of the canonical batch order")
     ap.add_argument("--selected_games", default=None,
-                    help="Re-use the game_ids of an existing *_selected_games.csv instead of selecting again")
-    ap.add_argument("--n_teams", type=int, default=70)
+                    help="CSV with one column of game_ids per condition (e.g. a *_selected_games.csv, or "
+                         "Rachael's list): the conditions in it use exactly those games")
+    ap.add_argument("--selected_games_only", default="false", type=_str2bool, metavar="true|false",
+                    help="false (default): conditions NOT in --selected_games are filled by the normal "
+                         "selection (first --n_teams, or --all_teams / --exclude_idle if given); "
+                         "true: only the games of --selected_games are used, other conditions stay empty")
+    ap.add_argument("--n_teams", type=int, default=70,
+                    help="Teams per ability pair x map: the first n_teams games (default 70)")
+    ap.add_argument("--all_teams", action="store_true",
+                    help="Use EVERY available game per ability pair x map instead of the first --n_teams "
+                         "(different numbers of teams per condition); default prefix becomes 'human_all'")
     ap.add_argument("--cut_def", default="start_cutting", choices=["start_cutting", "contains_cut"])
+    ap.add_argument("--delivery_def", default="deliver_action", choices=list(DELIVERY_DEFS),
+                    help="How deliveries are obtained: " +
+                         "; ".join(f"{k}: {v}" for k, v in DELIVERY_DEFS.items()))
+    ap.add_argument("--phase", default="test", choices=["test", "all"],
+                    help="Count deliveries / cuts / actions in the test phase only (default, as in the "
+                         "paper) or in every phase")
     ap.add_argument("--spec_undefined", default="zero", choices=["zero", "nan"])
     ap.add_argument("--top_k", type=int, default=5,
                     help="Countries / nationalities: number of categories listed before 'Other'")
     ap.add_argument("--keep_prolific_ids", action="store_true",
                     help="Keep the Prolific IDs in <prefix>_participants.csv (dropped by default)")
     ap.add_argument("--output_dir", default="./figures")
-    ap.add_argument("--prefix", default="human")
+    ap.add_argument("--exclude_idle", action="store_true",
+                    help="Skip games with an idle player before selecting, so idle games are replaced "
+                         "by the next ones (first --n_teams NON-idle games per condition)")
+    ap.add_argument("--idle_definition", default="any_action", choices=list(IDLE_DEFINITIONS),
+                    help="With --exclude_idle. any_action: fewer than --idle_min_actions logged test-phase "
+                         "actions; productive: fewer than --idle_min_actions cuts + deliveries")
+    ap.add_argument("--idle_min_actions", type=int, default=1)
+    ap.add_argument("--prefix", default=None,
+                    help="Output file prefix (default 'human'; 'human_all' with --all_teams; "
+                         "'_noidle' appended with --exclude_idle)")
     args = ap.parse_args()
 
     out_dir = Path(args.output_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
+    if args.prefix is None:
+        args.prefix = (("human_all" if args.all_teams else "human") + ("_noidle" if args.exclude_idle else "")
+                       + ("" if args.delivery_def == "deliver_action" else f"_{args.delivery_def}")
+                       + ("" if args.phase == "test" else "_allphases"))
+    if args.all_teams and args.selected_games and args.selected_games_only:
+        ap.error("--all_teams has no effect with --selected_games_only true")
     stem = out_dir / args.prefix
     paths = order_human_paths(args.human_data, args.keep_file_order)
     print("Human data files (in reading order):\n  " + "\n  ".join(map(str, paths)))
@@ -565,7 +854,10 @@ def main():
     pre = read_selected_games(Path(args.selected_games)) if args.selected_games else None
     rep = ["=" * 100, "HUMAN DATA: selection, per-team metrics and demographics", "=" * 100]
     audit = []
-    teams, seats = load_human_teams(paths, args.n_teams, args.cut_def, args.spec_undefined, pre, audit)
+    teams, seats = load_human_teams(paths, None if args.all_teams else args.n_teams, args.cut_def,
+                                    args.spec_undefined, pre, audit,
+                                    (args.idle_definition, args.idle_min_actions) if args.exclude_idle else None,
+                                    args.delivery_def, args.phase, args.selected_games_only)
     rep += audit
 
     rep.append(f"\nSelected games -> {stem.name}_selected_games.csv:")
@@ -578,6 +870,16 @@ def main():
     for (w, c, mp), n in teams.groupby(["walk", "cut", "map"])["spec_undefined"].sum().items():
         if n:
             rep.append(f"    {pair_label((w, c)):<12} {mp:<4} {int(n)}")
+
+    rep += delivery_comparison(teams, args.delivery_def)
+
+    rep.append("\nSelected teams with an idle player (filtered out in fig2 with --filter_idle"
+               + ("; should be 0 for the definition used by --exclude_idle" if args.exclude_idle else "") + "):")
+    rep.append(f"  {'condition':<18}{'teams':>6}{'no action':>11}{'no cut & no delivery':>22}")
+    for (w, c, mp), g in teams.groupby(["walk", "cut", "map"]):
+        n_any = int(idle_mask(g, ["n_actions_1", "n_actions_2"], [], [], "any_action").sum())
+        n_prod = int(idle_mask(g, [], ["D1", "D2"], ["C1", "C2"], "productive").sum())
+        rep.append(f"  {pair_label((w, c)) + ' ' + mp:<18}{len(g):>6}{n_any:>11}{n_prod:>22}")
 
     rep.append("\nCollection batches (cells whose games span more than 30 days):")
     for (w, c, mp), g in teams.groupby(["walk", "cut", "map"]):
